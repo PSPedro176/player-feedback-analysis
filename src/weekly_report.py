@@ -151,7 +151,7 @@ for game, a in agg_rows.items():
 
 if not out_rows:
     print("No game with reviews in the window. Nothing to write.")
-    dbutils.notebook.exit("no data")
+    dbutils.notebook.exit("sem dados")
 
 from pyspark.sql.types import (
     StructType, StructField, DateType, StringType, IntegerType, DoubleType,

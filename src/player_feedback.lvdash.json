@@ -4,21 +4,21 @@
       "name": "dim_game",
       "displayName": "Games",
       "queryLines": [
-        "SELECT 'All' AS game UNION SELECT DISTINCT game FROM reviews_enriched ORDER BY game"
+        "SELECT 'Todos' AS game UNION SELECT DISTINCT game FROM reviews_enriched ORDER BY game"
       ]
     },
     {
       "name": "dim_lang",
       "displayName": "Languages",
       "queryLines": [
-        "SELECT 'All' AS language UNION SELECT DISTINCT language FROM reviews_enriched ORDER BY language"
+        "SELECT 'Todos' AS language UNION SELECT DISTINCT language FROM reviews_enriched ORDER BY language"
       ]
     },
     {
       "name": "dim_tipo",
       "displayName": "Comment types",
       "queryLines": [
-        "SELECT 'All' AS tipo UNION SELECT 'Bugs' AS tipo UNION SELECT 'Pricing' AS tipo UNION SELECT 'Game balance' AS tipo UNION SELECT 'Toxicity' AS tipo UNION SELECT 'Community' AS tipo UNION SELECT 'Visuals' AS tipo ORDER BY tipo"
+        "SELECT 'Todos' AS tipo UNION SELECT 'Bugs' AS tipo UNION SELECT 'Preços' AS tipo UNION SELECT 'Balanceamento' AS tipo UNION SELECT 'Toxicidade' AS tipo UNION SELECT 'Comunidade' AS tipo UNION SELECT 'Visual' AS tipo ORDER BY tipo"
       ]
     },
     {
@@ -38,19 +38,19 @@
         "              WHEN bug_report THEN 'Bugs'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN pricing THEN 'Pricing'\n",
+        "              WHEN pricing THEN 'Preços'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN game_balance THEN 'Game balance'\n",
+        "              WHEN game_balance THEN 'Balanceamento'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN toxicity THEN 'Toxicity'\n",
+        "              WHEN toxicity THEN 'Toxicidade'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN community THEN 'Community'\n",
+        "              WHEN community THEN 'Comunidade'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN visuals THEN 'Visuals'\n",
+        "              WHEN visuals THEN 'Visual'\n",
         "            END\n",
         "          ),\n",
         "          x -> x IS NOT NULL\n",
@@ -59,11 +59,11 @@
         "        reviews_enriched\n",
         "      WHERE\n",
         "        (\n",
-        "          :game = 'All'\n",
+        "          :game = 'Todos'\n",
         "          OR game = :game\n",
         "        )\n",
         "        AND (\n",
-        "          :language = 'All'\n",
+        "          :language = 'Todos'\n",
         "          OR language = :language\n",
         "        )\n",
         "        AND (\n",
@@ -77,11 +77,11 @@
         "    )\n",
         "  WHERE\n",
         "    (\n",
-        "      :tipo = 'All'\n",
+        "      :tipo = 'Todos'\n",
         "      OR array_contains(temas, :tipo)\n",
         "    )\n",
         "    AND (\n",
-        "      :sentimento = 'All'\n",
+        "      :sentimento = 'Todos'\n",
         "      OR sentiment = :sentimento\n",
         "    )\n",
         ")\n",
@@ -111,7 +111,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -126,7 +126,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -141,7 +141,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -156,7 +156,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -198,19 +198,19 @@
         "              WHEN bug_report THEN 'Bugs'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN pricing THEN 'Pricing'\n",
+        "              WHEN pricing THEN 'Preços'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN game_balance THEN 'Game balance'\n",
+        "              WHEN game_balance THEN 'Balanceamento'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN toxicity THEN 'Toxicity'\n",
+        "              WHEN toxicity THEN 'Toxicidade'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN community THEN 'Community'\n",
+        "              WHEN community THEN 'Comunidade'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN visuals THEN 'Visuals'\n",
+        "              WHEN visuals THEN 'Visual'\n",
         "            END\n",
         "          ),\n",
         "          x -> x IS NOT NULL\n",
@@ -219,11 +219,11 @@
         "        reviews_enriched\n",
         "      WHERE\n",
         "        (\n",
-        "          :game = 'All'\n",
+        "          :game = 'Todos'\n",
         "          OR game = :game\n",
         "        )\n",
         "        AND (\n",
-        "          :language = 'All'\n",
+        "          :language = 'Todos'\n",
         "          OR language = :language\n",
         "        )\n",
         "        AND (\n",
@@ -237,11 +237,11 @@
         "    )\n",
         "  WHERE\n",
         "    (\n",
-        "      :tipo = 'All'\n",
+        "      :tipo = 'Todos'\n",
         "      OR array_contains(temas, :tipo)\n",
         "    )\n",
         "    AND (\n",
-        "      :sentimento = 'All'\n",
+        "      :sentimento = 'Todos'\n",
         "      OR sentiment = :sentimento\n",
         "    )\n",
         "),\n",
@@ -280,7 +280,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -295,7 +295,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -310,7 +310,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -325,7 +325,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -367,19 +367,19 @@
         "              WHEN bug_report THEN 'Bugs'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN pricing THEN 'Pricing'\n",
+        "              WHEN pricing THEN 'Preços'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN game_balance THEN 'Game balance'\n",
+        "              WHEN game_balance THEN 'Balanceamento'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN toxicity THEN 'Toxicity'\n",
+        "              WHEN toxicity THEN 'Toxicidade'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN community THEN 'Community'\n",
+        "              WHEN community THEN 'Comunidade'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN visuals THEN 'Visuals'\n",
+        "              WHEN visuals THEN 'Visual'\n",
         "            END\n",
         "          ),\n",
         "          x -> x IS NOT NULL\n",
@@ -388,11 +388,11 @@
         "        reviews_enriched\n",
         "      WHERE\n",
         "        (\n",
-        "          :game = 'All'\n",
+        "          :game = 'Todos'\n",
         "          OR game = :game\n",
         "        )\n",
         "        AND (\n",
-        "          :language = 'All'\n",
+        "          :language = 'Todos'\n",
         "          OR language = :language\n",
         "        )\n",
         "        AND (\n",
@@ -406,11 +406,11 @@
         "    )\n",
         "  WHERE\n",
         "    (\n",
-        "      :tipo = 'All'\n",
+        "      :tipo = 'Todos'\n",
         "      OR array_contains(temas, :tipo)\n",
         "    )\n",
         "    AND (\n",
-        "      :sentimento = 'All'\n",
+        "      :sentimento = 'Todos'\n",
         "      OR sentiment = :sentimento\n",
         "    )\n",
         "),\n",
@@ -428,19 +428,19 @@
         "              WHEN bug_report THEN 'Bugs'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN pricing THEN 'Pricing'\n",
+        "              WHEN pricing THEN 'Preços'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN game_balance THEN 'Game balance'\n",
+        "              WHEN game_balance THEN 'Balanceamento'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN toxicity THEN 'Toxicity'\n",
+        "              WHEN toxicity THEN 'Toxicidade'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN community THEN 'Community'\n",
+        "              WHEN community THEN 'Comunidade'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN visuals THEN 'Visuals'\n",
+        "              WHEN visuals THEN 'Visual'\n",
         "            END\n",
         "          ),\n",
         "          x -> x IS NOT NULL\n",
@@ -502,7 +502,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -517,7 +517,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -532,7 +532,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -547,7 +547,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -589,19 +589,19 @@
         "              WHEN bug_report THEN 'Bugs'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN pricing THEN 'Pricing'\n",
+        "              WHEN pricing THEN 'Preços'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN game_balance THEN 'Game balance'\n",
+        "              WHEN game_balance THEN 'Balanceamento'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN toxicity THEN 'Toxicity'\n",
+        "              WHEN toxicity THEN 'Toxicidade'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN community THEN 'Community'\n",
+        "              WHEN community THEN 'Comunidade'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN visuals THEN 'Visuals'\n",
+        "              WHEN visuals THEN 'Visual'\n",
         "            END\n",
         "          ),\n",
         "          x -> x IS NOT NULL\n",
@@ -610,11 +610,11 @@
         "        reviews_enriched\n",
         "      WHERE\n",
         "        (\n",
-        "          :game = 'All'\n",
+        "          :game = 'Todos'\n",
         "          OR game = :game\n",
         "        )\n",
         "        AND (\n",
-        "          :language = 'All'\n",
+        "          :language = 'Todos'\n",
         "          OR language = :language\n",
         "        )\n",
         "        AND (\n",
@@ -628,11 +628,11 @@
         "    )\n",
         "  WHERE\n",
         "    (\n",
-        "      :tipo = 'All'\n",
+        "      :tipo = 'Todos'\n",
         "      OR array_contains(temas, :tipo)\n",
         "    )\n",
         "    AND (\n",
-        "      :sentimento = 'All'\n",
+        "      :sentimento = 'Todos'\n",
         "      OR sentiment = :sentimento\n",
         "    )\n",
         "),\n",
@@ -650,19 +650,19 @@
         "              WHEN bug_report THEN 'Bugs'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN pricing THEN 'Pricing'\n",
+        "              WHEN pricing THEN 'Preços'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN game_balance THEN 'Game balance'\n",
+        "              WHEN game_balance THEN 'Balanceamento'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN toxicity THEN 'Toxicity'\n",
+        "              WHEN toxicity THEN 'Toxicidade'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN community THEN 'Community'\n",
+        "              WHEN community THEN 'Comunidade'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN visuals THEN 'Visuals'\n",
+        "              WHEN visuals THEN 'Visual'\n",
         "            END\n",
         "          ),\n",
         "          x -> x IS NOT NULL\n",
@@ -705,7 +705,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -720,7 +720,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -735,7 +735,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -750,7 +750,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -792,19 +792,19 @@
         "              WHEN bug_report THEN 'Bugs'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN pricing THEN 'Pricing'\n",
+        "              WHEN pricing THEN 'Preços'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN game_balance THEN 'Game balance'\n",
+        "              WHEN game_balance THEN 'Balanceamento'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN toxicity THEN 'Toxicity'\n",
+        "              WHEN toxicity THEN 'Toxicidade'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN community THEN 'Community'\n",
+        "              WHEN community THEN 'Comunidade'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN visuals THEN 'Visuals'\n",
+        "              WHEN visuals THEN 'Visual'\n",
         "            END\n",
         "          ),\n",
         "          x -> x IS NOT NULL\n",
@@ -813,11 +813,11 @@
         "        reviews_enriched\n",
         "      WHERE\n",
         "        (\n",
-        "          :game = 'All'\n",
+        "          :game = 'Todos'\n",
         "          OR game = :game\n",
         "        )\n",
         "        AND (\n",
-        "          :language = 'All'\n",
+        "          :language = 'Todos'\n",
         "          OR language = :language\n",
         "        )\n",
         "        AND (\n",
@@ -831,11 +831,11 @@
         "    )\n",
         "  WHERE\n",
         "    (\n",
-        "      :tipo = 'All'\n",
+        "      :tipo = 'Todos'\n",
         "      OR array_contains(temas, :tipo)\n",
         "    )\n",
         "    AND (\n",
-        "      :sentimento = 'All'\n",
+        "      :sentimento = 'Todos'\n",
         "      OR sentiment = :sentimento\n",
         "    )\n",
         ")\n",
@@ -862,7 +862,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -877,7 +877,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -892,7 +892,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -907,7 +907,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -949,19 +949,19 @@
         "              WHEN bug_report THEN 'Bugs'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN pricing THEN 'Pricing'\n",
+        "              WHEN pricing THEN 'Preços'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN game_balance THEN 'Game balance'\n",
+        "              WHEN game_balance THEN 'Balanceamento'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN toxicity THEN 'Toxicity'\n",
+        "              WHEN toxicity THEN 'Toxicidade'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN community THEN 'Community'\n",
+        "              WHEN community THEN 'Comunidade'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN visuals THEN 'Visuals'\n",
+        "              WHEN visuals THEN 'Visual'\n",
         "            END\n",
         "          ),\n",
         "          x -> x IS NOT NULL\n",
@@ -970,11 +970,11 @@
         "        reviews_enriched\n",
         "      WHERE\n",
         "        (\n",
-        "          :game = 'All'\n",
+        "          :game = 'Todos'\n",
         "          OR game = :game\n",
         "        )\n",
         "        AND (\n",
-        "          :language = 'All'\n",
+        "          :language = 'Todos'\n",
         "          OR language = :language\n",
         "        )\n",
         "        AND (\n",
@@ -988,11 +988,11 @@
         "    )\n",
         "  WHERE\n",
         "    (\n",
-        "      :tipo = 'All'\n",
+        "      :tipo = 'Todos'\n",
         "      OR array_contains(temas, :tipo)\n",
         "    )\n",
         "    AND (\n",
-        "      :sentimento = 'All'\n",
+        "      :sentimento = 'Todos'\n",
         "      OR sentiment = :sentimento\n",
         "    )\n",
         "),\n",
@@ -1030,7 +1030,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -1045,7 +1045,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -1060,7 +1060,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -1075,7 +1075,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -1131,19 +1131,19 @@
         "                WHEN bug_report THEN 'Bugs'\n",
         "              END,\n",
         "              CASE\n",
-        "                WHEN pricing THEN 'Pricing'\n",
+        "                WHEN pricing THEN 'Preços'\n",
         "              END,\n",
         "              CASE\n",
-        "                WHEN game_balance THEN 'Game balance'\n",
+        "                WHEN game_balance THEN 'Balanceamento'\n",
         "              END,\n",
         "              CASE\n",
-        "                WHEN toxicity THEN 'Toxicity'\n",
+        "                WHEN toxicity THEN 'Toxicidade'\n",
         "              END,\n",
         "              CASE\n",
-        "                WHEN community THEN 'Community'\n",
+        "                WHEN community THEN 'Comunidade'\n",
         "              END,\n",
         "              CASE\n",
-        "                WHEN visuals THEN 'Visuals'\n",
+        "                WHEN visuals THEN 'Visual'\n",
         "              END\n",
         "            ),\n",
         "            x -> x IS NOT NULL\n",
@@ -1152,11 +1152,11 @@
         "          reviews_enriched\n",
         "        WHERE\n",
         "          (\n",
-        "            :game = 'All'\n",
+        "            :game = 'Todos'\n",
         "            OR game = :game\n",
         "          )\n",
         "          AND (\n",
-        "            :language = 'All'\n",
+        "            :language = 'Todos'\n",
         "            OR language = :language\n",
         "          )\n",
         "          AND (\n",
@@ -1170,11 +1170,11 @@
         "      )\n",
         "    WHERE\n",
         "      (\n",
-        "        :tipo = 'All'\n",
+        "        :tipo = 'Todos'\n",
         "        OR array_contains(temas, :tipo)\n",
         "      )\n",
         "      AND (\n",
-        "        :sentimento = 'All'\n",
+        "        :sentimento = 'Todos'\n",
         "        OR sentiment = :sentimento\n",
         "      )\n",
         "  ) f\n",
@@ -1192,7 +1192,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -1207,7 +1207,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -1222,7 +1222,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -1237,7 +1237,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -1274,7 +1274,7 @@
       "displayName": "Sentiments",
       "queryLines": [
         "SELECT\n",
-        "  'All' AS sentimento\n",
+        "  'Todos' AS sentimento\n",
         "UNION\n",
         "SELECT DISTINCT\n",
         "  sentiment AS sentimento\n",
@@ -1303,19 +1303,19 @@
         "              WHEN bug_report THEN 'Bugs'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN pricing THEN 'Pricing'\n",
+        "              WHEN pricing THEN 'Preços'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN game_balance THEN 'Game balance'\n",
+        "              WHEN game_balance THEN 'Balanceamento'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN toxicity THEN 'Toxicity'\n",
+        "              WHEN toxicity THEN 'Toxicidade'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN community THEN 'Community'\n",
+        "              WHEN community THEN 'Comunidade'\n",
         "            END,\n",
         "            CASE\n",
-        "              WHEN visuals THEN 'Visuals'\n",
+        "              WHEN visuals THEN 'Visual'\n",
         "            END\n",
         "          ),\n",
         "          x -> x IS NOT NULL\n",
@@ -1324,11 +1324,11 @@
         "        reviews_enriched\n",
         "      WHERE\n",
         "        (\n",
-        "          :game = 'All'\n",
+        "          :game = 'Todos'\n",
         "          OR game = :game\n",
         "        )\n",
         "        AND (\n",
-        "          :language = 'All'\n",
+        "          :language = 'Todos'\n",
         "          OR language = :language\n",
         "        )\n",
         "        AND (\n",
@@ -1342,11 +1342,11 @@
         "    )\n",
         "  WHERE\n",
         "    (\n",
-        "      :tipo = 'All'\n",
+        "      :tipo = 'Todos'\n",
         "      OR array_contains(temas, :tipo)\n",
         "    )\n",
         "    AND (\n",
-        "      :sentimento = 'All'\n",
+        "      :sentimento = 'Todos'\n",
         "      OR sentiment = :sentimento\n",
         "    )\n",
         "),\n",
@@ -1385,11 +1385,11 @@
         "    t.day,\n",
         "    t.n AS reviews,\n",
         "    COALESCE(SUM(CASE WHEN c.tema = 'Bugs' THEN c.c END), 0) AS n_bugs,\n",
-        "    COALESCE(SUM(CASE WHEN c.tema = 'Pricing' THEN c.c END), 0) AS n_precos,\n",
-        "    COALESCE(SUM(CASE WHEN c.tema = 'Game balance' THEN c.c END), 0) AS n_balanceamento,\n",
-        "    COALESCE(SUM(CASE WHEN c.tema = 'Toxicity' THEN c.c END), 0) AS n_toxicidade,\n",
-        "    COALESCE(SUM(CASE WHEN c.tema = 'Community' THEN c.c END), 0) AS n_comunidade,\n",
-        "    COALESCE(SUM(CASE WHEN c.tema = 'Visuals' THEN c.c END), 0) AS n_visual\n",
+        "    COALESCE(SUM(CASE WHEN c.tema = 'Preços' THEN c.c END), 0) AS n_precos,\n",
+        "    COALESCE(SUM(CASE WHEN c.tema = 'Balanceamento' THEN c.c END), 0) AS n_balanceamento,\n",
+        "    COALESCE(SUM(CASE WHEN c.tema = 'Toxicidade' THEN c.c END), 0) AS n_toxicidade,\n",
+        "    COALESCE(SUM(CASE WHEN c.tema = 'Comunidade' THEN c.c END), 0) AS n_comunidade,\n",
+        "    COALESCE(SUM(CASE WHEN c.tema = 'Visual' THEN c.c END), 0) AS n_visual\n",
         "  FROM\n",
         "    tot t\n",
         "      LEFT JOIN cnt c\n",
@@ -1456,7 +1456,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -1471,7 +1471,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -1486,7 +1486,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }
@@ -1501,7 +1501,7 @@
               "dataType": "STRING",
               "values": [
                 {
-                  "value": "All"
+                  "value": "Todos"
                 }
               ]
             }

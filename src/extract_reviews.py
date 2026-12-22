@@ -80,7 +80,7 @@ games = {
 if not games:
     print("No games registered in games_current. Nothing to collect.")
     dbutils.jobs.taskValues.set(key="new_games", value=0)
-    dbutils.notebook.exit("no games")
+    dbutils.notebook.exit("sem jogos")
 
 print(f"Games: {games}")
 print(f"Languages: {languages} | country: {country}")

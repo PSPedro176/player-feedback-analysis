@@ -82,6 +82,6 @@ targets:
     mode: development
     default: true
     workspace:
-      host: https://<YOUR_WORKSPACE>.cloud.databricks.com
+      host: https://<SEU_WORKSPACE>.cloud.databricks.com
     run_as:
-      user_name: <your.email@company.com>
+      user_name: <seu.email@empresa.com>

@@ -34,7 +34,7 @@ games = spark.sql(
 
 if not games:
     print("No games registered. Nothing to collect.")
-    dbutils.notebook.exit("no games")
+    dbutils.notebook.exit("sem jogos")
 
 for row in games:
     package = row["package_name"]
