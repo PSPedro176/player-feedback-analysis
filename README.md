@@ -69,8 +69,8 @@ player_feedback/
 Only one prerequisite: a **catalog** in the workspace (`pf_setup` tries to create `player_feedback_catalog`
 on a best-effort basis; if you don't have metastore permissions, create it beforehand or adjust the
 `catalog` variable).
-`databricks.yml` includes `workspace.host` and `run_as.user_name` as placeholders (`<YOUR_WORKSPACE>`,
-`<your.email@company.com>`) — replace them with your own workspace details before deploying.
+`databricks.yml` includes `workspace.host` and `run_as.user_name` as placeholders (`<SEU_WORKSPACE>`,
+`<seu.email@empresa.com>`) — replace them with your own workspace details before deploying.
 The serverless warehouse, jobs, pipeline, dashboard, App and the SP permissions (bindings) are included in
 the bundle; the **Lakebase Autoscaling** (project/branch/endpoint/database + CDF) is provisioned by `pf_setup`
 via `w.postgres` — the Autoscaling tier has no DAB resource and is the only one that supports CDF.

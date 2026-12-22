@@ -30,7 +30,7 @@ def get_workspace_client() -> WorkspaceClient:
     """WorkspaceClient authenticated in both modes."""
     if IS_DATABRICKS_APP:
         return WorkspaceClient()
-    profile = os.environ.get("DATABRICKS_PROFILE", "TODO-fill-in-your-cli-profile")
+    profile = os.environ.get("DATABRICKS_PROFILE", "TODO-preencher-com-seu-profile-cli")
     return WorkspaceClient(profile=profile)
 
 
