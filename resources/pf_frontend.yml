@@ -1,14 +1,14 @@
 # ---------------------------------------------------------------------------
-# Camada de apresentação:
-# - AI/BI Dashboard (Lakeview) — game-agnóstico (descobre os jogos por DISTINCT
-#   game na tabela enriquecida), não muda ao adicionar/remover jogos.
-# - Databricks App (FastAPI + React) — relatórios por jogo, dashboard AI/BI +
-#   Genie embeddados, KPIs ao vivo e a tela de gestão de jogos monitorados.
+# Presentation layer:
+# - AI/BI Dashboard (Lakeview) — game-agnostic (discovers the games via DISTINCT
+#   game in the enriched table); does not change when games are added/removed.
+# - Databricks App (FastAPI + React) — per-game reports, embedded AI/BI dashboard +
+#   Genie, live KPIs and the screen for managing monitored games.
 #
-# Os resource bindings do App concedem, via bundle, TODAS as permissões que o
-# service principal precisa: usar o warehouse, disparar o job de coleta, conectar
-# no Lakebase e consultar o endpoint de modelo. Os grants de UC (SELECT no schema,
-# READ no volume) são aplicados pelo pf_setup.
+# The App's resource bindings grant, via the bundle, ALL permissions the service
+# principal needs: use the warehouse, trigger the collection job, connect to
+# Lakebase and query the model endpoint. The UC grants (SELECT on the schema,
+# READ on the volume) are applied by pf_setup.
 # ---------------------------------------------------------------------------
 resources:
   dashboards:
@@ -16,20 +16,20 @@ resources:
       display_name: "Player Feedback Analysis"
       warehouse_id: ${resources.sql_warehouses.pf_warehouse.id}
       file_path: ../src/player_feedback.lvdash.json
-      # As queries do JSON usam tabelas SEM qualificação (ex.: reviews_enriched);
-      # o catálogo/schema são injetados no deploy a partir das variáveis do bundle.
+      # The JSON queries use UNQUALIFIED table names (e.g. reviews_enriched);
+      # the catalog/schema are injected at deploy time from the bundle variables.
       dataset_catalog: ${var.catalog}
       dataset_schema: ${var.schema}
-      # Queries do embed rodam com as credenciais do publicador (o pf_setup publica
-      # o dashboard), então o App embeda sem exigir acesso a dados por visualizador.
+      # Embed queries run with the publisher's credentials (pf_setup publishes the
+      # dashboard), so the App embeds it without requiring data access per viewer.
       embed_credentials: true
 
   apps:
     pf_app:
       name: player-feedback-analysis
       description: >-
-        Player Feedback Analysis. Relatórios semanais por jogo, dashboard AI/BI
-        e Genie embeddados, KPIs ao vivo e gestão de jogos monitorados.
+        Player Feedback Analysis. Weekly reports per game, embedded AI/BI dashboard
+        and Genie, live KPIs and management of monitored games.
       source_code_path: ../app
 
       resources:
@@ -45,12 +45,12 @@ resources:
           serving_endpoint:
             name: ${var.ai_model}
             permission: CAN_QUERY
-      # Sem binding `database`: o Lakebase Autoscaling não tem recurso DAB. O App
-      # conecta via o Postgres role do SP (criado no pf_setup) + generate_database_credential.
+      # No `database` binding: Lakebase Autoscaling has no DAB resource. The App connects
+      # via the SP's Postgres role (created in pf_setup) + generate_database_credential.
 
-      # Config do App definida AQUI (não no app.yaml) para poder usar referências
-      # automáticas do bundle: DASHBOARD_ID vem de ${resources.dashboards.pf_dashboard.dashboard_id},
-      # e os IDs de recursos vêm por referências automáticas do bundle.
+      # App config defined HERE (not in app.yaml) so it can use the bundle's automatic
+      # references: DASHBOARD_ID comes from ${resources.dashboards.pf_dashboard.dashboard_id},
+      # and the resource IDs come from the bundle's automatic references.
       config:
         command:
           - python

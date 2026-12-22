@@ -2,28 +2,28 @@
   "datasets": [
     {
       "name": "dim_game",
-      "displayName": "Jogos",
+      "displayName": "Games",
       "queryLines": [
         "SELECT 'Todos' AS game UNION SELECT DISTINCT game FROM reviews_enriched ORDER BY game"
       ]
     },
     {
       "name": "dim_lang",
-      "displayName": "Idiomas",
+      "displayName": "Languages",
       "queryLines": [
         "SELECT 'Todos' AS language UNION SELECT DISTINCT language FROM reviews_enriched ORDER BY language"
       ]
     },
     {
       "name": "dim_tipo",
-      "displayName": "Tipos de comentário",
+      "displayName": "Comment types",
       "queryLines": [
         "SELECT 'Todos' AS tipo UNION SELECT 'Bugs' AS tipo UNION SELECT 'Preços' AS tipo UNION SELECT 'Balanceamento' AS tipo UNION SELECT 'Toxicidade' AS tipo UNION SELECT 'Comunidade' AS tipo UNION SELECT 'Visual' AS tipo ORDER BY tipo"
       ]
     },
     {
       "name": "kpis",
-      "displayName": "KPIs (filtrado)",
+      "displayName": "KPIs (filtered)",
       "queryLines": [
         "WITH f AS (\n",
         "  SELECT\n",
@@ -133,7 +133,7 @@
           }
         },
         {
-          "displayName": "tipo",
+          "displayName": "type",
           "keyword": "tipo",
           "dataType": "STRING",
           "defaultSelection": {
@@ -148,7 +148,7 @@
           }
         },
         {
-          "displayName": "sentimento",
+          "displayName": "sentiment",
           "keyword": "sentimento",
           "dataType": "STRING",
           "defaultSelection": {
@@ -163,7 +163,7 @@
           }
         },
         {
-          "displayName": "periodo",
+          "displayName": "period",
           "keyword": "periodo",
           "dataType": "DATE",
           "complexType": "RANGE",
@@ -183,7 +183,7 @@
     },
     {
       "name": "trend_score",
-      "displayName": "Nota média móvel 7d",
+      "displayName": "7-day moving average score",
       "queryLines": [
         "WITH f AS (\n",
         "  SELECT\n",
@@ -302,7 +302,7 @@
           }
         },
         {
-          "displayName": "tipo",
+          "displayName": "type",
           "keyword": "tipo",
           "dataType": "STRING",
           "defaultSelection": {
@@ -317,7 +317,7 @@
           }
         },
         {
-          "displayName": "sentimento",
+          "displayName": "sentiment",
           "keyword": "sentimento",
           "dataType": "STRING",
           "defaultSelection": {
@@ -332,7 +332,7 @@
           }
         },
         {
-          "displayName": "periodo",
+          "displayName": "period",
           "keyword": "periodo",
           "dataType": "DATE",
           "complexType": "RANGE",
@@ -352,7 +352,7 @@
     },
     {
       "name": "trend_themes",
-      "displayName": "Share de temas móvel 7d",
+      "displayName": "7-day moving theme share",
       "queryLines": [
         "WITH f AS (\n",
         "  SELECT\n",
@@ -524,7 +524,7 @@
           }
         },
         {
-          "displayName": "tipo",
+          "displayName": "type",
           "keyword": "tipo",
           "dataType": "STRING",
           "defaultSelection": {
@@ -539,7 +539,7 @@
           }
         },
         {
-          "displayName": "sentimento",
+          "displayName": "sentiment",
           "keyword": "sentimento",
           "dataType": "STRING",
           "defaultSelection": {
@@ -554,7 +554,7 @@
           }
         },
         {
-          "displayName": "periodo",
+          "displayName": "period",
           "keyword": "periodo",
           "dataType": "DATE",
           "complexType": "RANGE",
@@ -574,7 +574,7 @@
     },
     {
       "name": "trend_themes_abs",
-      "displayName": "Contagem de temas móvel 7d",
+      "displayName": "7-day moving theme count",
       "queryLines": [
         "WITH f AS (\n",
         "  SELECT\n",
@@ -727,7 +727,7 @@
           }
         },
         {
-          "displayName": "tipo",
+          "displayName": "type",
           "keyword": "tipo",
           "dataType": "STRING",
           "defaultSelection": {
@@ -742,7 +742,7 @@
           }
         },
         {
-          "displayName": "sentimento",
+          "displayName": "sentiment",
           "keyword": "sentimento",
           "dataType": "STRING",
           "defaultSelection": {
@@ -757,7 +757,7 @@
           }
         },
         {
-          "displayName": "periodo",
+          "displayName": "period",
           "keyword": "periodo",
           "dataType": "DATE",
           "complexType": "RANGE",
@@ -777,7 +777,7 @@
     },
     {
       "name": "trend_sentiment",
-      "displayName": "Sentimento por semana",
+      "displayName": "Sentiment by week",
       "queryLines": [
         "WITH f AS (\n",
         "  SELECT\n",
@@ -884,7 +884,7 @@
           }
         },
         {
-          "displayName": "tipo",
+          "displayName": "type",
           "keyword": "tipo",
           "dataType": "STRING",
           "defaultSelection": {
@@ -899,7 +899,7 @@
           }
         },
         {
-          "displayName": "sentimento",
+          "displayName": "sentiment",
           "keyword": "sentimento",
           "dataType": "STRING",
           "defaultSelection": {
@@ -914,7 +914,7 @@
           }
         },
         {
-          "displayName": "periodo",
+          "displayName": "period",
           "keyword": "periodo",
           "dataType": "DATE",
           "complexType": "RANGE",
@@ -934,7 +934,7 @@
     },
     {
       "name": "trend_vol",
-      "displayName": "Volume + % negativo diário",
+      "displayName": "Daily volume + % negative",
       "queryLines": [
         "WITH f AS (\n",
         "  SELECT\n",
@@ -1052,7 +1052,7 @@
           }
         },
         {
-          "displayName": "tipo",
+          "displayName": "type",
           "keyword": "tipo",
           "dataType": "STRING",
           "defaultSelection": {
@@ -1067,7 +1067,7 @@
           }
         },
         {
-          "displayName": "sentimento",
+          "displayName": "sentiment",
           "keyword": "sentimento",
           "dataType": "STRING",
           "defaultSelection": {
@@ -1082,7 +1082,7 @@
           }
         },
         {
-          "displayName": "periodo",
+          "displayName": "period",
           "keyword": "periodo",
           "dataType": "DATE",
           "complexType": "RANGE",
@@ -1102,7 +1102,7 @@
     },
     {
       "name": "reader",
-      "displayName": "Leitor de comentários",
+      "displayName": "Comment reader",
       "queryLines": [
         "SELECT\n",
         "  at,\n",
@@ -1214,7 +1214,7 @@
           }
         },
         {
-          "displayName": "tipo",
+          "displayName": "type",
           "keyword": "tipo",
           "dataType": "STRING",
           "defaultSelection": {
@@ -1229,7 +1229,7 @@
           }
         },
         {
-          "displayName": "sentimento",
+          "displayName": "sentiment",
           "keyword": "sentimento",
           "dataType": "STRING",
           "defaultSelection": {
@@ -1244,7 +1244,7 @@
           }
         },
         {
-          "displayName": "periodo",
+          "displayName": "period",
           "keyword": "periodo",
           "dataType": "DATE",
           "complexType": "RANGE",
@@ -1264,14 +1264,14 @@
     },
     {
       "name": "reader_np",
-      "displayName": "Leitor (sem params)",
+      "displayName": "Reader (no params)",
       "queryLines": [
         "SELECT at, game AS jogo, language AS idioma, score AS nota, sentiment AS sentimento, content AS comentario, bug_report, pricing, game_balance, toxicity, community, visuals FROM reviews_enriched WHERE content IS NOT NULL AND length(trim(content)) > 0"
       ]
     },
     {
       "name": "dim_sentimento",
-      "displayName": "Sentimentos",
+      "displayName": "Sentiments",
       "queryLines": [
         "SELECT\n",
         "  'Todos' AS sentimento\n",
@@ -1288,7 +1288,7 @@
     },
     {
       "name": "trend_themes_combo",
-      "displayName": "Reviews + share de temas (móvel 7d)",
+      "displayName": "Reviews + theme share (7-day moving)",
       "queryLines": [
         "WITH f AS (\n",
         "  SELECT\n",
@@ -1478,7 +1478,7 @@
           }
         },
         {
-          "displayName": "tipo",
+          "displayName": "type",
           "keyword": "tipo",
           "dataType": "STRING",
           "defaultSelection": {
@@ -1493,7 +1493,7 @@
           }
         },
         {
-          "displayName": "sentimento",
+          "displayName": "sentiment",
           "keyword": "sentimento",
           "dataType": "STRING",
           "defaultSelection": {
@@ -1508,7 +1508,7 @@
           }
         },
         {
-          "displayName": "periodo",
+          "displayName": "period",
           "keyword": "periodo",
           "dataType": "DATE",
           "complexType": "RANGE",
@@ -1556,12 +1556,12 @@
               "encodings": {
                 "value": {
                   "fieldName": "nota",
-                  "displayName": "Nota média"
+                  "displayName": "Average score"
                 }
               },
               "frame": {
                 "showTitle": true,
-                "title": "Nota média"
+                "title": "Average score"
               }
             }
           },
@@ -1596,12 +1596,12 @@
               "encodings": {
                 "value": {
                   "fieldName": "volume",
-                  "displayName": "Comentários totais"
+                  "displayName": "Total comments"
                 }
               },
               "frame": {
                 "showTitle": true,
-                "title": "Comentários totais"
+                "title": "Total comments"
               }
             }
           },
@@ -1636,12 +1636,12 @@
               "encodings": {
                 "value": {
                   "fieldName": "sent_score",
-                  "displayName": "Sentimento médio (positive=+1, negative=−1)"
+                  "displayName": "Average sentiment (positive=+1, negative=−1)"
                 }
               },
               "frame": {
                 "showTitle": true,
-                "title": "Sentimento médio (positive=+1, negative=−1)"
+                "title": "Average sentiment (positive=+1, negative=−1)"
               }
             }
           },
@@ -1697,9 +1697,9 @@
                   "scale": {
                     "type": "quantitative"
                   },
-                  "displayName": "nº de avaliações",
+                  "displayName": "number of reviews",
                   "axis": {
-                    "title": "nº de avaliações"
+                    "title": "number of reviews"
                   }
                 },
                 "color": {
@@ -1725,7 +1725,7 @@
                       }
                     ]
                   },
-                  "displayName": "Sentimento"
+                  "displayName": "Sentiment"
                 }
               },
               "mark": {
@@ -1744,7 +1744,7 @@
               },
               "frame": {
                 "showTitle": true,
-                "title": "Avaliações por sentimento (por semana)"
+                "title": "Reviews by sentiment (weekly)"
               }
             }
           },
@@ -1797,12 +1797,12 @@
                     "type": "quantitative",
                     "zeroBaseline": false
                   },
-                  "displayName": "nota (1–5)"
+                  "displayName": "score (1–5)"
                 }
               },
               "frame": {
                 "showTitle": true,
-                "title": "Nota na Play Store — média móvel 7d"
+                "title": "Play Store score — 7-day moving average"
               },
               "mark": {
                 "colors": [
@@ -1848,7 +1848,7 @@
               "version": 1,
               "frame": {
                 "showTitle": true,
-                "title": "Volume diário de reviews e % de reviews negativos"
+                "title": "Daily review volume and % negative reviews"
               },
               "mark": {
                 "colors": [
@@ -1904,7 +1904,7 @@
                     "fields": [
                       {
                         "fieldName": "reviews",
-                        "displayName": "reviews/dia"
+                        "displayName": "reviews/day"
                       }
                     ],
                     "scale": {
@@ -1915,7 +1915,7 @@
                     "fields": [
                       {
                         "fieldName": "pct_neg",
-                        "displayName": "% negativo"
+                        "displayName": "% negative"
                       }
                     ],
                     "scale": {
@@ -1987,7 +1987,7 @@
               "widgetType": "combo",
               "frame": {
                 "showTitle": true,
-                "title": "Volume de reviews e share de temas — média móvel de 7 dias"
+                "title": "Review volume and theme share — 7-day moving average"
               },
               "mark": {
                 "colors": [
@@ -2034,30 +2034,30 @@
                       },
                       {
                         "fieldName": "share_precos",
-                        "displayName": "% Preços"
+                        "displayName": "% Pricing"
                       },
                       {
                         "fieldName": "share_balanceamento",
-                        "displayName": "% Balanceamento"
+                        "displayName": "% Game balance"
                       },
                       {
                         "fieldName": "share_toxicidade",
-                        "displayName": "% Toxicidade"
+                        "displayName": "% Toxicity"
                       },
                       {
                         "fieldName": "share_comunidade",
-                        "displayName": "% Comunidade"
+                        "displayName": "% Community"
                       },
                       {
                         "fieldName": "share_visual",
-                        "displayName": "% Visual"
+                        "displayName": "% Visuals"
                       }
                     ],
                     "scale": {
                       "type": "quantitative"
                     },
                     "axis": {
-                      "title": "% dos reviews (7d)"
+                      "title": "% of reviews (7d)"
                     }
                   }
                 }
@@ -2080,7 +2080,7 @@
     },
     {
       "name": "e621d211",
-      "displayName": "Ler comentários",
+      "displayName": "Read comments",
       "layout": [
         {
           "widget": {
@@ -2106,12 +2106,12 @@
               "encodings": {
                 "value": {
                   "fieldName": "volume",
-                  "displayName": "Comentários (filtrados)"
+                  "displayName": "Comments (filtered)"
                 }
               },
               "frame": {
                 "showTitle": true,
-                "title": "Comentários (filtrados)"
+                "title": "Comments (filtered)"
               }
             }
           },
@@ -2158,16 +2158,20 @@
               "encodings": {
                 "columns": [
                   {
-                    "fieldName": "jogo"
+                    "fieldName": "jogo",
+                    "displayName": "Game"
                   },
                   {
-                    "fieldName": "nota"
+                    "fieldName": "nota",
+                    "displayName": "Score"
                   },
                   {
-                    "fieldName": "sentimento"
+                    "fieldName": "sentimento",
+                    "displayName": "Sentiment"
                   },
                   {
-                    "fieldName": "comentario"
+                    "fieldName": "comentario",
+                    "displayName": "Comment"
                   }
                 ]
               },
@@ -2321,7 +2325,7 @@
               "version": 2,
               "frame": {
                 "showTitle": true,
-                "title": "Jogo"
+                "title": "Game"
               },
               "widgetType": "filter-single-select",
               "encodings": {
@@ -2503,7 +2507,7 @@
               "version": 2,
               "frame": {
                 "showTitle": true,
-                "title": "Idioma"
+                "title": "Language"
               },
               "widgetType": "filter-single-select",
               "encodings": {
@@ -2685,7 +2689,7 @@
               "version": 2,
               "frame": {
                 "showTitle": true,
-                "title": "Tipo de comentário"
+                "title": "Comment type"
               },
               "widgetType": "filter-single-select",
               "encodings": {
@@ -2867,7 +2871,7 @@
               "version": 2,
               "frame": {
                 "showTitle": true,
-                "title": "Sentimento"
+                "title": "Sentiment"
               },
               "widgetType": "filter-single-select",
               "encodings": {
@@ -3031,7 +3035,7 @@
             "spec": {
               "frame": {
                 "showTitle": true,
-                "title": "Período"
+                "title": "Period"
               },
               "version": 2,
               "selection": {

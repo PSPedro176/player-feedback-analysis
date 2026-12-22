@@ -1,19 +1,19 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # Extração de reviews da Play Store
+# MAGIC # Play Store review extraction
 # MAGIC
-# MAGIC Coleta reviews dos jogos **cadastrados** (lidos de `games_current`) em todos os idiomas via
-# MAGIC `google-play-scraper`, paginando com `continuation_token` (200/página, `Sort.NEWEST`).
+# MAGIC Collects reviews for the **registered** games (read from `games_current`) in all languages via
+# MAGIC `google-play-scraper`, paginating with `continuation_token` (200/page, `Sort.NEWEST`).
 # MAGIC
-# MAGIC **Dedup e filtro NA FONTE:**
-# MAGIC - Watermark por jogo = `last_comment = MAX(at)` em `reviews_raw`.
-# MAGIC - **Jogo já existente** → coleta incremental: para ao alcançar `at < last_comment`.
-# MAGIC - **Jogo novo** (sem reviews ainda) → backfill por DATA: watermark = `hoje - backfill_months`,
-# MAGIC   com teto de segurança de páginas (`backfill_max_per_game`). Para na data OU no teto.
-# MAGIC - Deduplica por `review_id` (no run e contra a tabela).
+# MAGIC **Dedup and filtering AT THE SOURCE:**
+# MAGIC - Watermark per game = `last_comment = MAX(at)` in `reviews_raw`.
+# MAGIC - **Existing game** → incremental collection: stops when it reaches `at < last_comment`.
+# MAGIC - **New game** (no reviews yet) → DATE-based backfill: watermark = `today - backfill_months`,
+# MAGIC   with a safety cap on pages (`backfill_max_per_game`). Stops at the date OR the cap.
+# MAGIC - Deduplicates by `review_id` (within the run and against the table).
 # MAGIC
-# MAGIC Ao final, sinaliza via taskValue `new_games` quantos jogos ainda não têm relatório — o job
-# MAGIC usa isso para, condicionalmente, disparar o relatório semanal (que também coleta os logos).
+# MAGIC At the end, signals via the `new_games` taskValue how many games still have no report — the job
+# MAGIC uses this to conditionally trigger the weekly report (which also collects the logos).
 
 # COMMAND ----------
 
@@ -57,19 +57,19 @@ target_table = f"`{catalog}`.`{schema}`.reviews_raw"
 games_current = f"`{catalog}`.`{schema}`.games_current"
 reports_table = f"`{catalog}`.`{schema}`.weekly_reports"
 
-# Data de corte do backfill de jogos novos (aproxima meses por 30 dias).
+# Backfill cutoff date for new games (approximates months as 30 days).
 backfill_cutoff = datetime.now() - timedelta(days=backfill_months * 30)
 
-# Teto de segurança de páginas por jogo/idioma (para jogos novos).
+# Safety cap on pages per game/language (for new games).
 max_pages = max(1, (backfill_max + page_count - 1) // page_count)
 
 # COMMAND ----------
 
-# MAGIC %md ## Jogos cadastrados (de `games_current`)
+# MAGIC %md ## Registered games (from `games_current`)
 
 # COMMAND ----------
 
-# Fonte de verdade dos jogos: o cadastro gerenciado pelo App (Lakebase → CDF → games_current).
+# Source of truth for the games: the registration managed by the App (Lakebase → CDF → games_current).
 games = {
     r["game"]: r["package_name"]
     for r in spark.sql(
@@ -78,17 +78,17 @@ games = {
 }
 
 if not games:
-    print("Nenhum jogo cadastrado em games_current. Nada a coletar.")
+    print("No games registered in games_current. Nothing to collect.")
     dbutils.jobs.taskValues.set(key="new_games", value=0)
     dbutils.notebook.exit("sem jogos")
 
-print(f"Jogos: {games}")
-print(f"Idiomas: {languages} | país: {country}")
-print(f"Backfill (jogos novos): até {backfill_cutoff.date()} | teto {max_pages} págs/idioma")
+print(f"Games: {games}")
+print(f"Languages: {languages} | country: {country}")
+print(f"Backfill (new games): up to {backfill_cutoff.date()} | cap {max_pages} pages/language")
 
 # COMMAND ----------
 
-# MAGIC %md ## Watermark por jogo — `last_comment = MAX(at)`
+# MAGIC %md ## Watermark per game — `last_comment = MAX(at)`
 
 # COMMAND ----------
 
@@ -100,11 +100,11 @@ for row in existing:
     if row["last_at"] is not None:
         last_comment[row["game"]] = row["last_at"]
 
-print(f"last_comment por jogo: {last_comment}")
+print(f"last_comment per game: {last_comment}")
 
 # COMMAND ----------
 
-# MAGIC %md ## Coleta paginada com corte na fonte
+# MAGIC %md ## Paginated collection with source-side cutoff
 
 # COMMAND ----------
 
@@ -126,7 +126,7 @@ schema_struct = StructType([
 
 
 def flush(rows):
-    """Grava um lote em Delta (append), deduplicando por review_id contra a tabela."""
+    """Writes a batch to Delta (append), deduplicating by review_id against the table."""
     if not rows:
         return 0
     df = (spark.createDataFrame(rows, schema=schema_struct)
@@ -145,11 +145,11 @@ def flush(rows):
 
 
 def collect_game_language(game, package_name, lang):
-    """Pagina reviews de um jogo/idioma cortando no watermark, gravando por página.
+    """Paginates reviews of a game/language, cutting at the watermark and writing per page.
 
-    - Jogo novo (não está em last_comment): watermark = backfill_cutoff (por data) +
-      teto de páginas (segurança).
-    - Jogo existente: watermark = last_comment[game] (incremental, sem teto).
+    - New game (not in last_comment): watermark = backfill_cutoff (by date) +
+      page cap (safety).
+    - Existing game: watermark = last_comment[game] (incremental, no cap).
     """
     game_is_new = game not in last_comment
     watermark = backfill_cutoff if game_is_new else last_comment.get(game)
@@ -164,7 +164,7 @@ def collect_game_language(game, package_name, lang):
             package_name,
             lang=lang,
             country=country,
-            sort=Sort.NEWEST,     # essencial: default MOST_RELEVANT é truncado
+            sort=Sort.NEWEST,     # essential: default MOST_RELEVANT is truncated
             count=page_count,
             continuation_token=token,
         )
@@ -173,9 +173,9 @@ def collect_game_language(game, package_name, lang):
 
         for r in result:
             at = r["at"]  # datetime
-            # Corte na fonte: como a ordenação é NEWEST, ao alcançar at < watermark
-            # todo o resto é mais antigo → paramos. O de fronteira (at == watermark)
-            # é mantido e depois removido pela dedup por review_id.
+            # Source-side cutoff: since the sort is NEWEST, once at < watermark is reached
+            # everything else is older → we stop. The boundary one (at == watermark)
+            # is kept and then removed by the dedup by review_id.
             if watermark is not None and at < watermark:
                 stop = True
                 break
@@ -195,10 +195,10 @@ def collect_game_language(game, package_name, lang):
                 "app_version": r["appVersion"],
             })
 
-        # Checkpoint incremental: grava o buffer a cada página.
+        # Incremental checkpoint: writes the buffer after every page.
         written += flush(buffer)
 
-        # Teto de segurança só para jogos novos (backfill).
+        # Safety cap only for new games (backfill).
         if game_is_new and page >= max_pages:
             stop = True
 
@@ -216,19 +216,19 @@ total_written = 0
 for game, package_name in games.items():
     for lang in languages:
         n = collect_game_language(game, package_name, lang)
-        print(f"  {game:16s} [{lang}] → {n} reviews gravados")
+        print(f"  {game:16s} [{lang}] → {n} reviews written")
         total_written += n
 
-print(f"\nTotal gravado (pós-dedup): {total_written}")
+print(f"\nTotal written (post-dedup): {total_written}")
 
 # COMMAND ----------
 
-# MAGIC %md ## Sinaliza jogos novos (sem relatório) para a porta condicional do job
+# MAGIC %md ## Signal new games (without a report) to the job's conditional gate
 
 # COMMAND ----------
 
-# "Jogo novo" (para disparar o relatório semanal) = cadastrado e ativo, sem nenhuma
-# linha em weekly_reports ainda. LEFT ANTI JOIN por game.
+# "New game" (to trigger the weekly report) = registered and active, with no
+# row in weekly_reports yet. LEFT ANTI JOIN by game.
 new_games = spark.sql(f"""
     SELECT count(*) AS n
     FROM {games_current} g
@@ -236,7 +236,7 @@ new_games = spark.sql(f"""
       AND NOT EXISTS (SELECT 1 FROM {reports_table} w WHERE w.game = g.game)
 """).collect()[0]["n"]
 
-print(f"Jogos sem relatório (new_games): {new_games}")
+print(f"Games without a report (new_games): {new_games}")
 dbutils.jobs.taskValues.set(key="new_games", value=int(new_games))
 
 # COMMAND ----------

@@ -1,13 +1,13 @@
 # ---------------------------------------------------------------------------
-# Workflow DIÁRIO — ingestão + enriquecimento (job + pipeline SDP juntos, por
-# serem o mesmo fluxo) + o setup one-off que provisiona as tabelas desse fluxo.
+# DAILY workflow — ingestion + enrichment (job + SDP pipeline together, since they
+# are the same flow) + the one-off setup that provisions this flow's tables.
 # ---------------------------------------------------------------------------
 resources:
   jobs:
 
-    # Setup (one-off) — cria schema, volume e tabelas base, a tabela Postgres de
-    # cadastro no Lakebase, inicia o feed CDF, cria a view games_current e aplica
-    # os grants de UC ao service principal do App. Execução manual:
+    # Setup (one-off) — creates the schema, volume and base tables, the Postgres
+    # registration table in Lakebase, starts the CDF feed, creates the games_current
+    # view and applies the UC grants to the App's service principal. Manual run:
     #   databricks bundle run pf_setup -t dev -p <profile>
     pf_setup:
       name: pf_setup
@@ -25,9 +25,9 @@ resources:
               pg_branch: production
               pg_database: databricks_postgres
 
-    # Diário — extrai reviews (lendo os jogos de games_current) e dispara o SDP de
-    # enriquecimento. Ao final, se houver jogo novo (sem relatório ainda), dispara
-    # o pf_weekly_report, que gera o relatório e coleta os logos.
+    # Daily — extracts reviews (reading the games from games_current) and triggers the
+    # enrichment SDP. At the end, if there is a new game (with no report yet), triggers
+    # pf_weekly_report, which generates the report and collects the logos.
     pf_ingest_and_enrich:
       name: pf_ingest_and_enrich
       schedule:
@@ -47,7 +47,7 @@ resources:
               sleep_ms: ${var.sleep_ms}
               backfill_months: ${var.backfill_months}
               backfill_max_per_game: ${var.backfill_max_per_game}
-          # google-play-scraper instalado no ambiente serverless da task
+          # google-play-scraper installed in the task's serverless environment
           environment_key: default
 
         - task_key: enrich
@@ -56,8 +56,8 @@ resources:
           pipeline_task:
             pipeline_id: ${resources.pipelines.pf_enrichment.id}
 
-        # Porta condicional: só segue se a task extract sinalizou jogos novos
-        # (games_current sem relatório em weekly_reports) via taskValue new_games.
+        # Conditional gate: only proceeds if the extract task signaled new games
+        # (games_current without a report in weekly_reports) via the new_games taskValue.
         - task_key: has_new_games
           depends_on:
             - task_key: enrich
@@ -66,7 +66,7 @@ resources:
             op: "GREATER_THAN"
             right: "0"
 
-        # Reaproveita o job semanal: gera relatório + logos para os jogos novos.
+        # Reuses the weekly job: generates the report + logos for the new games.
         - task_key: trigger_weekly_report
           depends_on:
             - task_key: has_new_games
@@ -83,8 +83,8 @@ resources:
 
   pipelines:
 
-    # SDP — enriquecimento incremental: lê reviews_raw como stream e aplica AI
-    # functions (7 dimensões + sentimento). Faz parte do fluxo diário (task enrich).
+    # SDP — incremental enrichment: reads reviews_raw as a stream and applies AI
+    # functions (7 dimensions + sentiment). Part of the daily flow (enrich task).
     pf_enrichment:
       name: pf_enrichment
       serverless: true

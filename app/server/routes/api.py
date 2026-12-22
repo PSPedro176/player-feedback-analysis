@@ -1,4 +1,4 @@
-"""Rotas de API: config de embeds, gestão de jogos, KPIs, relatórios e coleta."""
+"""API routes: embed config, game management, KPIs, reports and collection."""
 import time
 
 from fastapi import APIRouter, HTTPException
@@ -24,11 +24,11 @@ router = APIRouter()
 
 
 # --------------------------------------------------------------------------- #
-# Config e jogos
+# Config and games
 # --------------------------------------------------------------------------- #
 @router.get("/config")
 def config():
-    """Config pública para o frontend (embed do dashboard + jogos cadastrados)."""
+    """Public config for the frontend (dashboard embed + registered games)."""
     return {
         "host": get_workspace_host(),
         "dashboard_id": get_dashboard_id(),
@@ -49,7 +49,7 @@ class GameIn(BaseModel):
 
 @router.post("/games")
 def add_games(items: list[GameIn]):
-    """Adiciona vários jogos de uma vez ao cadastro (Lakebase)."""
+    """Adds several games to the registration (Lakebase) at once."""
     n = lakebase.add_games([i.model_dump() for i in items])
     games_mod.invalidate_cache()
     return {"added": n}
@@ -64,29 +64,29 @@ def remove_game(package: str):
 
 @router.get("/logo/{package}")
 def logo(package: str):
-    """Stream do logo do jogo a partir do Volume (fallback 404 → UI mostra inicial)."""
+    """Streams the game's logo from the Volume (404 fallback → UI shows the initial)."""
     w = get_workspace_client()
     try:
         resp = w.files.download(f"{LOGOS_VOLUME_PATH}/{package}.png")
         data = resp.contents.read()
     except Exception:
-        raise HTTPException(status_code=404, detail="Logo não encontrado")
+        raise HTTPException(status_code=404, detail="Logo not found")
     return Response(content=data, media_type="image/png")
 
 
 # --------------------------------------------------------------------------- #
-# Coleta sob demanda
+# On-demand collection
 # --------------------------------------------------------------------------- #
 @router.post("/jobs/collect/run")
 def run_collect():
-    """Dispara UMA coleta cobrindo todos os jogos.
+    """Triggers ONE collection covering all games.
 
-    Garante o Ponto 1: espera o CDF refletir em `games_current` todos os jogos ativos do
-    Postgres (timeout ~60s; CDF batcha ~15s) antes de disparar o job — senão a extração
-    leria o cadastro sem os jogos recém-adicionados.
+    Ensures Point 1: waits for CDF to reflect in `games_current` all active games in
+    Postgres (timeout ~60s; CDF batches ~15s) before triggering the job — otherwise the extraction
+    would read the registration without the newly added games.
     """
     if not INGEST_JOB_ID:
-        raise HTTPException(status_code=500, detail="INGEST_JOB_ID não configurado")
+        raise HTTPException(status_code=500, detail="INGEST_JOB_ID not configured")
 
     active = {g["package"] for g in lakebase.list_games()}
     deadline = time.time() + 60
@@ -114,15 +114,15 @@ def run_collect():
 
 
 # --------------------------------------------------------------------------- #
-# Analytics (lidos ao vivo das tabelas Delta via SQL Warehouse)
+# Analytics (read live from the Delta tables via the SQL Warehouse)
 # --------------------------------------------------------------------------- #
 def _safe_query(statement: str, parameters=None) -> list[dict]:
-    """run_query resiliente: se a tabela ainda não existe (deploy sem coleta/enriquecimento
-    ainda), retorna [] em vez de 500 — a UI renderiza o estado vazio."""
+    """Resilient run_query: if the table does not exist yet (deploy without collection/enrichment
+    yet), returns [] instead of a 500 — the UI renders the empty state."""
     try:
         return run_query(statement, parameters)
     except Exception as e:  # noqa: BLE001
-        print(f"[api] query ignorada (tabela ainda ausente?): {e}")
+        print(f"[api] query skipped (table still missing?): {e}")
         return []
 
 
@@ -155,7 +155,7 @@ def overview():
 
 @router.get("/reports")
 def reports():
-    """Relatório semanal mais recente de cada jogo."""
+    """Latest weekly report for each game."""
     rows = _safe_query(
         f"""
         WITH ranked AS (
@@ -180,7 +180,7 @@ def reports():
 @router.get("/reviews/{game}")
 def recent_reviews(game: str, limit: int = 8):
     if game not in games_mod.game_names():
-        raise HTTPException(status_code=404, detail="Jogo desconhecido")
+        raise HTTPException(status_code=404, detail="Unknown game")
     return _safe_query(
         f"""
         SELECT review_id, user_name, content, score, sentiment,

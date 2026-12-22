@@ -1,10 +1,10 @@
 # ---------------------------------------------------------------------------
-# Compute provisionado pelo bundle:
-# - SQL Warehouse serverless (2X-Small) — dashboard, App (KPIs, poll do CDF), ad hoc.
+# Compute provisioned by the bundle:
+# - Serverless SQL Warehouse (2X-Small) — dashboard, App (KPIs, CDF poll), ad hoc.
 #
-# O Lakebase NÃO é declarado aqui: o cadastro de jogos usa o tier **Autoscaling**
-# (projects/branches/endpoints), que não tem recurso DAB e é provisionado pelo
-# pf_setup via `w.postgres` (necessário para o Lakebase CDF).
+# Lakebase is NOT declared here: game registration uses the **Autoscaling** tier
+# (projects/branches/endpoints), which has no DAB resource and is provisioned by
+# pf_setup via `w.postgres` (required for Lakebase CDF).
 # ---------------------------------------------------------------------------
 resources:
   sql_warehouses:

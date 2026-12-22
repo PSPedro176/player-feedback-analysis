@@ -1,15 +1,15 @@
 # Databricks notebook source
 # MAGIC %md
 # MAGIC # Setup — Player Feedback Analysis
-# MAGIC Idempotente. Cria:
-# MAGIC - schema, **volume `game_logos`** e tabelas base (`reviews_raw`, `weekly_reports`);
-# MAGIC - o projeto **Lakebase Autoscaling** (project/branch/endpoint/database) + a tabela Postgres
-# MAGIC   `public.games` + `REPLICA IDENTITY FULL` + role do SP do App;
-# MAGIC - a **CDF config** (materializa `lb_games_history` no UC);
-# MAGIC - a view **`games_current`** (estado atual dos jogos, a partir do histórico do CDF);
-# MAGIC - os **grants de UC** ao service principal do App.
+# MAGIC Idempotent. Creates:
+# MAGIC - schema, **volume `game_logos`** and base tables (`reviews_raw`, `weekly_reports`);
+# MAGIC - the **Lakebase Autoscaling** project (project/branch/endpoint/database) + the Postgres table
+# MAGIC   `public.games` + `REPLICA IDENTITY FULL` + the App's SP role;
+# MAGIC - the **CDF config** (materializes `lb_games_history` in UC);
+# MAGIC - the **`games_current`** view (current state of the games, from the CDF history);
+# MAGIC - the **UC grants** to the App's service principal.
 # MAGIC
-# MAGIC `reviews_enriched` NÃO é criada aqui — é a streaming table gerenciada pelo pipeline SDP.
+# MAGIC `reviews_enriched` is NOT created here — it is the streaming table managed by the SDP pipeline.
 
 # COMMAND ----------
 
@@ -23,9 +23,9 @@ dbutils.widgets.text("schema", "player_feedback")
 dbutils.widgets.text("app_name", "player-feedback-analysis")
 dbutils.widgets.text("dashboard_id", "")
 dbutils.widgets.text("warehouse_id", "")
-# Lakebase Autoscaling — só o project_id é escolhido; branch (`production`), database
-# (`databricks_postgres`) e endpoint são AUTO-CRIADOS ao criar o projeto (o endpoint tem
-# id auto-gerado e é descoberto via list_endpoints).
+# Lakebase Autoscaling — only the project_id is chosen; branch (`production`), database
+# (`databricks_postgres`) and endpoint are AUTO-CREATED when the project is created (the endpoint has an
+# auto-generated id and is discovered via list_endpoints).
 dbutils.widgets.text("pg_project", "pf-games")
 dbutils.widgets.text("pg_branch", "production")
 dbutils.widgets.text("pg_database", "databricks_postgres")
@@ -45,15 +45,15 @@ print(f"Catalog: {catalog} | Schema: {schema} | Lakebase project: {pg_project}")
 
 # COMMAND ----------
 
-# MAGIC %md ## Catálogo, schema, volume e tabelas base (Delta)
+# MAGIC %md ## Catalog, schema, volume and base tables (Delta)
 
 # COMMAND ----------
 
-# Catálogo é criado best-effort (pode já existir / ser pré-provisionado).
+# The catalog is created best-effort (it may already exist / be pre-provisioned).
 try:
     spark.sql(f"CREATE CATALOG IF NOT EXISTS `{catalog}`")
 except Exception as e:
-    print(f"(catálogo não criado aqui — provavelmente pré-existente): {e}")
+    print(f"(catalog not created here — probably pre-existing): {e}")
 
 spark.sql(f"CREATE SCHEMA IF NOT EXISTS `{catalog}`.`{schema}`")
 spark.sql(f"CREATE VOLUME IF NOT EXISTS `{catalog}`.`{schema}`.`{VOLUME}`")
@@ -62,46 +62,46 @@ spark.sql(f"CREATE VOLUME IF NOT EXISTS `{catalog}`.`{schema}`.`{VOLUME}`")
 
 spark.sql(f"""
 CREATE TABLE IF NOT EXISTS `{catalog}`.`{schema}`.reviews_raw (
-    review_id              STRING    COMMENT 'reviewId da Play Store — chave de dedup',
-    game                   STRING    COMMENT 'Nome do jogo (chave do cadastro)',
-    package_name           STRING    COMMENT 'Package name na Play Store',
-    language               STRING    COMMENT 'Idioma da chamada à API',
+    review_id              STRING    COMMENT 'Play Store reviewId — dedup key',
+    game                   STRING    COMMENT 'Game name (registration key)',
+    package_name           STRING    COMMENT 'Package name on the Play Store',
+    language               STRING    COMMENT 'Language of the API call',
     user_name              STRING,
-    content                STRING    COMMENT 'Texto do review',
-    score                  INT       COMMENT 'Nota 1-5',
+    content                STRING    COMMENT 'Review text',
+    score                  INT       COMMENT 'Score 1-5',
     thumbs_up_count        INT,
     review_created_version STRING,
-    at                     TIMESTAMP COMMENT 'Data/hora do review (usada como watermark)',
+    at                     TIMESTAMP COMMENT 'Review date/time (used as watermark)',
     reply_content          STRING,
     replied_at             TIMESTAMP,
     app_version            STRING,
-    _ingested_at           TIMESTAMP COMMENT 'Momento da ingestão'
+    _ingested_at           TIMESTAMP COMMENT 'Ingestion time'
 )
 USING DELTA
-COMMENT 'Bronze: reviews da Play Store, deduplicados por review_id na fonte.'
+COMMENT 'Bronze: Play Store reviews, deduplicated by review_id at the source.'
 """)
 
 spark.sql(f"""
 CREATE TABLE IF NOT EXISTS `{catalog}`.`{schema}`.weekly_reports (
-    report_week  DATE   COMMENT 'Segunda-feira da semana do relatório (ISO date)',
+    report_week  DATE   COMMENT 'Monday of the report week (ISO date)',
     game         STRING,
-    grade        STRING COMMENT 'green | yellow | red — calculado deterministicamente',
-    report       STRING COMMENT 'Relatório textual consolidado (20-30 linhas)',
-    window_start DATE   COMMENT 'Data do comentário mais antigo incluído na janela',
-    window_end   DATE   COMMENT 'Data do comentário mais recente incluído na janela',
-    n_reviews    INT    COMMENT 'Nº de reviews amostrados na janela',
-    avg_score    DOUBLE COMMENT 'Nota média na janela',
+    grade        STRING COMMENT 'green | yellow | red — computed deterministically',
+    report       STRING COMMENT 'Consolidated text report (20-30 lines)',
+    window_start DATE   COMMENT 'Date of the oldest comment included in the window',
+    window_end   DATE   COMMENT 'Date of the most recent comment included in the window',
+    n_reviews    INT    COMMENT 'Number of reviews sampled in the window',
+    avg_score    DOUBLE COMMENT 'Average score in the window',
     _generated_at TIMESTAMP
 )
 USING DELTA
-COMMENT 'Relatório semanal por jogo (janela de 7 dias), gerado por ai_query.'
+COMMENT 'Weekly report per game (7-day window), generated by ai_query.'
 """)
 
 # COMMAND ----------
 
-# MAGIC %md ## Lakebase Autoscaling — projeto / branch / endpoint / database + role do SP
-# MAGIC CDF é exclusivo do tier Autoscaling (`w.postgres`, projects/branches/endpoints).
-# MAGIC Provisionamento idempotente (get-before-create); cada op é long-running (`.wait()`).
+# MAGIC %md ## Lakebase Autoscaling — project / branch / endpoint / database + SP role
+# MAGIC CDF is exclusive to the Autoscaling tier (`w.postgres`, projects/branches/endpoints).
+# MAGIC Idempotent provisioning (get-before-create); each op is long-running (`.wait()`).
 
 # COMMAND ----------
 
@@ -115,24 +115,24 @@ w = WorkspaceClient()
 project_path = f"projects/{pg_project}"
 branch_path = f"{project_path}/branches/{pg_branch}"
 
-# Falha alto se o App ainda não foi implantado (o SP é necessário para role + grants).
+# Fails loudly if the App has not been deployed yet (the SP is required for the role + grants).
 run_as_user = w.current_user.me().user_name
 sp = w.apps.get(name=app_name).service_principal_client_id
-print(f"run_as={run_as_user} | SP do App={sp}")
+print(f"run_as={run_as_user} | App SP={sp}")
 
-# 1) Projeto — mínimo. Auto-cria branch `production`, database `databricks_postgres` e endpoint.
+# 1) Project — minimal. Auto-creates the `production` branch, the `databricks_postgres` database and the endpoint.
 try:
     w.postgres.get_project(name=project_path)
-    print(f"Projeto {pg_project} já existe.")
+    print(f"Project {pg_project} already exists.")
 except NotFound:
-    print(f"Criando projeto {pg_project} (Postgres 16)...")
+    print(f"Creating project {pg_project} (Postgres 16)...")
     w.postgres.create_project(
         pg.Project(spec=pg.ProjectSpec(pg_version=16)),
         project_id=pg_project,
     ).wait()
-    print("Projeto criado (branch production + database databricks_postgres + endpoint).")
+    print("Project created (production branch + databricks_postgres database + endpoint).")
 
-# 2) Descobre endpoint read-write E database (ambos com id auto-gerado — não hardcodar path).
+# 2) Discover the read-write endpoint AND the database (both with auto-generated ids — do not hardcode paths).
 endpoints = list(w.postgres.list_endpoints(parent=branch_path))
 rw = [e for e in endpoints
       if (e.spec and e.spec.endpoint_type == pg.EndpointType.ENDPOINT_TYPE_READ_WRITE)]
@@ -143,9 +143,9 @@ db = next((d for d in databases if d.database_id == pg_database), databases[0])
 db_path = db.name
 print(f"Endpoint: {endpoint_path}\nDatabase: {db_path}")
 
-# 3) Role do SP do App (SERVICE_PRINCIPAL + OAuth, superuser p/ acessar a tabela).
-# Idempotência via padrão create-e-trata-conflito: list_roles pode não popular `spec`,
-# então tentamos criar e tratamos SÓ o "already exists". Qualquer outro erro estoura.
+# 3) App SP role (SERVICE_PRINCIPAL + OAuth, superuser to access the table).
+# Idempotency via the create-and-handle-conflict pattern: list_roles may not populate `spec`,
+# so we try to create it and handle ONLY the "already exists" error. Any other error is raised.
 try:
     w.postgres.create_role(
         parent=branch_path,
@@ -156,16 +156,16 @@ try:
             membership_roles=[pg.RoleMembershipRole.DATABRICKS_SUPERUSER],
         )),
     ).wait()
-    print(f"Role do SP criado ({sp}).")
+    print(f"SP role created ({sp}).")
 except BadRequest as e:
     if "already exists" in str(e).lower():
-        print(f"Role do SP já existe ({sp}).")
+        print(f"SP role already exists ({sp}).")
     else:
         raise
 
 # COMMAND ----------
 
-# MAGIC %md ## Tabela de cadastro `public.games` + REPLICA IDENTITY FULL
+# MAGIC %md ## Registration table `public.games` + REPLICA IDENTITY FULL
 
 # COMMAND ----------
 
@@ -187,40 +187,40 @@ cur.execute("""
         added_at     timestamptz NOT NULL DEFAULT now()
     )
 """)
-# REPLICA IDENTITY FULL é pré-requisito do Lakebase CDF (captura preimage em updates/deletes).
+# REPLICA IDENTITY FULL is a prerequisite for Lakebase CDF (captures the preimage on updates/deletes).
 cur.execute("ALTER TABLE public.games REPLICA IDENTITY FULL")
-# O role do SP já tem superuser; o grant a PUBLIC é rede de segurança para a demo.
+# The SP role already has superuser; the grant to PUBLIC is a safety net for the demo.
 cur.execute("GRANT USAGE ON SCHEMA public TO PUBLIC")
 cur.execute("GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.games TO PUBLIC")
-print("Tabela public.games pronta (REPLICA IDENTITY FULL + grants Postgres).")
+print("Table public.games ready (REPLICA IDENTITY FULL + Postgres grants).")
 
 # COMMAND ----------
 
-# MAGIC %md ## Lakebase CDF — cria a config (materializa `lb_games_history` no UC)
-# MAGIC Feed por schema Postgres (`public`) → tabelas Delta `lb_<tabela>_history` em catalog.schema.
+# MAGIC %md ## Lakebase CDF — creates the config (materializes `lb_games_history` in UC)
+# MAGIC Feed per Postgres schema (`public`) → Delta tables `lb_<table>_history` in catalog.schema.
 
 # COMMAND ----------
 
-# Idempotente: só cria se ainda não existe uma config para esta database. Falha alto em erro real.
+# Idempotent: only creates it if a config does not yet exist for this database. Fails loudly on real errors.
 existing_cdf = list(w.postgres.list_cdf_configs(parent=db_path))
 if existing_cdf:
-    print(f"CDF config já existe ({len(existing_cdf)}).")
+    print(f"CDF config already exists ({len(existing_cdf)}).")
 else:
     w.postgres.create_cdf_config(
         parent=db_path,
         cdf_config=pg.CdfConfig(catalog=catalog, schema=schema, postgres_schema="public"),
     ).wait()
-    print("CDF config criada — materializa lb_games_history no UC.")
+    print("CDF config created — materializes lb_games_history in UC.")
 
 # COMMAND ----------
 
-# MAGIC %md ## View `games_current` — estado atual dos jogos a partir do histórico do CDF
-# MAGIC Última mudança por `package_name` (maior `_pg_lsn`), excluindo linhas de remoção.
+# MAGIC %md ## View `games_current` — current state of the games from the CDF history
+# MAGIC Latest change per `package_name` (highest `_pg_lsn`), excluding removal rows.
 
 # COMMAND ----------
 
-# A view depende do lb_games_history, que o CDF só materializa após processar a 1ª mudança.
-# Checagem explícita (não é try/except mascarando): cria a view se a history já existe.
+# The view depends on lb_games_history, which CDF only materializes after processing the first change.
+# Explicit check (not a try/except masking errors): creates the view if the history already exists.
 tables = [r.tableName for r in spark.sql(f"SHOW TABLES IN `{catalog}`.`{schema}`").collect()]
 if "lb_games_history" in tables:
     spark.sql(f"""
@@ -234,45 +234,45 @@ if "lb_games_history" in tables:
         FROM ranked
         WHERE rn = 1 AND _pg_change_type IN ('insert', 'update_postimage')
     """)
-    print("View games_current criada/atualizada.")
+    print("View games_current created/updated.")
 else:
     print(
-        "lb_games_history ainda não existe (CDF materializando). Adicione um jogo pelo App e "
-        "re-rode o pf_setup em instantes para criar a view games_current."
+        "lb_games_history does not exist yet (CDF materializing). Add a game through the App and "
+        "re-run pf_setup in a few moments to create the games_current view."
     )
 
 # COMMAND ----------
 
-# MAGIC %md ## Grants de UC ao service principal do App
+# MAGIC %md ## UC grants to the App's service principal
 
 # COMMAND ----------
 
-# GRANT é idempotente; sp já resolvido acima. Falha alto se algo der errado.
+# GRANT is idempotent; sp already resolved above. Fails loudly if anything goes wrong.
 for stmt in [
     f"GRANT USE CATALOG ON CATALOG `{catalog}` TO `{sp}`",
     f"GRANT USE SCHEMA, SELECT ON SCHEMA `{catalog}`.`{schema}` TO `{sp}`",
     f"GRANT READ VOLUME ON VOLUME `{catalog}`.`{schema}`.`{VOLUME}` TO `{sp}`",
 ]:
     spark.sql(stmt)
-print(f"Grants de UC aplicados ao SP do App ({sp}).")
+print(f"UC grants applied to the App SP ({sp}).")
 
 # COMMAND ----------
 
-# MAGIC %md ## Publica o AI/BI Dashboard
-# MAGIC O bundle cria o dashboard como rascunho; o embed no App exige a versão publicada.
+# MAGIC %md ## Publish the AI/BI Dashboard
+# MAGIC The bundle creates the dashboard as a draft; embedding it in the App requires the published version.
 
 # COMMAND ----------
 
-# Publica por ID (vem do bundle: ${resources.dashboards.pf_dashboard.dashboard_id}). Sem lógica de nome.
-# publish é idempotente (re-publicar é ok); falha alto se o id não veio.
+# Publishes by ID (comes from the bundle: ${resources.dashboards.pf_dashboard.dashboard_id}). No name logic.
+# publish is idempotent (re-publishing is fine); fails loudly if the id did not come through.
 if not dashboard_id:
     raise RuntimeError(
-        "dashboard_id vazio — o pf_setup deve ser rodado pelo bundle "
-        "(passa ${resources.dashboards.pf_dashboard.dashboard_id})."
+        "dashboard_id is empty — pf_setup must be run by the bundle "
+        "(pass ${resources.dashboards.pf_dashboard.dashboard_id})."
     )
 w.lakeview.publish(dashboard_id, embed_credentials=True, warehouse_id=warehouse_id or None)
-print(f"Dashboard publicado ({dashboard_id}).")
+print(f"Dashboard published ({dashboard_id}).")
 
 # COMMAND ----------
 
-print("Setup concluído.")
+print("Setup complete.")

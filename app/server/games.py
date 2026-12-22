@@ -1,14 +1,14 @@
-"""Jogos monitorados — agora dinâmicos, lidos do cadastro no Lakebase.
+"""Monitored games — now dynamic, read from the registration in Lakebase.
 
-A UI recebe {name, package, icon, accent}. O ícone é servido do Volume via
-`/api/logo/{package}`. Cache curto (TTL) para não bater no Postgres a cada request.
+The UI receives {name, package, icon, accent}. The icon is served from the Volume via
+`/api/logo/{package}`. Short cache (TTL) so we don't hit Postgres on every request.
 """
 import time
 from urllib.parse import quote
 
 from . import lakebase
 
-# Paleta de acentos (só decorativa) ciclada por ordem de cadastro.
+# Accent palette (decorative only), cycled by registration order.
 _ACCENTS = ["#FF4D6D", "#4DD0FF", "#FFB84D", "#7CFF4D", "#B980FF", "#4DFFC3"]
 
 _CACHE: dict = {"ts": 0.0, "games": []}
@@ -29,11 +29,11 @@ def _build(rows: list[dict]) -> list[dict]:
 
 
 def list_games_meta() -> list[dict]:
-    """Lista de jogos com metadados para a UI (cacheada por _TTL_S).
+    """List of games with metadata for the UI (cached for _TTL_S).
 
-    Resiliente: se o Lakebase ainda não estiver acessível (deploy recém-feito,
-    tabela não criada), retorna [] em vez de estourar — a UI mostra o estado
-    "nenhum jogo monitorado". Não cacheia a falha (tenta de novo no próximo request).
+    Resilient: if Lakebase is not yet accessible (fresh deploy,
+    table not created), returns [] instead of raising — the UI shows the
+    "no monitored games" state. Does not cache the failure (retries on the next request).
     """
     now = time.time()
     if now - _CACHE["ts"] > _TTL_S:
@@ -41,7 +41,7 @@ def list_games_meta() -> list[dict]:
             _CACHE["games"] = _build(lakebase.list_games())
             _CACHE["ts"] = now
         except Exception as e:  # noqa: BLE001
-            print(f"[games] list_games falhou (retornando vazio): {e}")
+            print(f"[games] list_games failed (returning empty): {e}")
             return []
     return _CACHE["games"]
 

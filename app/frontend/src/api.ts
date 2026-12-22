@@ -61,7 +61,7 @@ export interface GameInput {
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(path);
   if (!res.ok) {
-    throw new Error(`Erro ${res.status} em ${path}`);
+    throw new Error(`Error ${res.status} at ${path}`);
   }
   return res.json();
 }
@@ -73,7 +73,7 @@ async function send<T>(path: string, method: string, body?: unknown): Promise<T>
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
   if (!res.ok) {
-    throw new Error(`Erro ${res.status} em ${path}`);
+    throw new Error(`Error ${res.status} at ${path}`);
   }
   return res.json();
 }

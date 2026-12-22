@@ -10,7 +10,7 @@ node_modules/
 npm-debug.log*
 frontend/node_modules/
 
-# Manter frontend/dist para deploy — NÃO ignorar!
+# Keep frontend/dist for deployment — do NOT ignore!
 
 # IDE
 .idea/

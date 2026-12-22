@@ -1,9 +1,9 @@
 import { Star } from "lucide-react";
 
 const GRADE = {
-  green: { label: "Saudável", text: "text-good", dot: "bg-good" },
-  yellow: { label: "Atenção", text: "text-warn", dot: "bg-warn" },
-  red: { label: "Crítico", text: "text-bad", dot: "bg-bad" },
+  green: { label: "Healthy", text: "text-good", dot: "bg-good" },
+  yellow: { label: "Attention", text: "text-warn", dot: "bg-warn" },
+  red: { label: "Critical", text: "text-bad", dot: "bg-bad" },
 } as const;
 
 export function GradeBadge({ grade }: { grade: string }) {

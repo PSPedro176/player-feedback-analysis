@@ -1,7 +1,7 @@
 # ---------------------------------------------------------------------------
-# Workflow SEMANAL — relatório consolidado por jogo (ai_query) + coleta de logos.
-# Roda no agendamento semanal E quando disparado pelo fluxo diário ao detectar
-# jogos novos.
+# WEEKLY workflow — consolidated report per game (ai_query) + logo collection.
+# Runs on the weekly schedule AND when triggered by the daily flow upon detecting
+# new games.
 # ---------------------------------------------------------------------------
 resources:
   jobs:

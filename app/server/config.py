@@ -1,17 +1,17 @@
-"""Config e auth. Dual-mode: profile local, service principal no Databricks Apps.
+"""Config and auth. Dual-mode: local profile, service principal in Databricks Apps.
 
-Todas as configs chegam por env injetada pelo bundle (resources.apps.pf_app.config.env):
-IDs de recursos via referências automáticas do bundle.
+All configs arrive via env injected by the bundle (resources.apps.pf_app.config.env):
+resource IDs via the bundle's automatic references.
 """
 import os
 from functools import lru_cache
 
 from databricks.sdk import WorkspaceClient
 
-# No Databricks Apps a env var DATABRICKS_APP_NAME é injetada automaticamente.
+# In Databricks Apps the DATABRICKS_APP_NAME env var is injected automatically.
 IS_DATABRICKS_APP = bool(os.environ.get("DATABRICKS_APP_NAME"))
 
-# IDs / configs (defaults iguais aos do bundle; em produção vêm dos bindings).
+# IDs / configs (defaults match the bundle; in production they come from the bindings).
 WAREHOUSE_ID = os.environ.get("SQL_WAREHOUSE_ID", "")
 INGEST_JOB_ID = os.environ.get("INGEST_JOB_ID", "")
 DASHBOARD_ID = os.environ.get("DASHBOARD_ID", "")
@@ -27,7 +27,7 @@ LOGOS_VOLUME_PATH = f"/Volumes/{CATALOG}/{SCHEMA}/{GAME_LOGOS_VOLUME}"
 
 @lru_cache(maxsize=1)
 def get_workspace_client() -> WorkspaceClient:
-    """WorkspaceClient autenticado nos dois modos."""
+    """WorkspaceClient authenticated in both modes."""
     if IS_DATABRICKS_APP:
         return WorkspaceClient()
     profile = os.environ.get("DATABRICKS_PROFILE", "TODO-preencher-com-seu-profile-cli")
@@ -35,7 +35,7 @@ def get_workspace_client() -> WorkspaceClient:
 
 
 def get_workspace_host() -> str:
-    """Host do workspace com prefixo https://."""
+    """Workspace host with an https:// prefix."""
     if IS_DATABRICKS_APP:
         host = os.environ.get("DATABRICKS_HOST", "")
         if host and not host.startswith("http"):
@@ -45,7 +45,7 @@ def get_workspace_host() -> str:
 
 
 def get_dashboard_id() -> str:
-    """ID do AI/BI Dashboard, injetado pelo bundle (${resources.dashboards.pf_dashboard.dashboard_id})."""
+    """AI/BI Dashboard ID, injected by the bundle (${resources.dashboards.pf_dashboard.dashboard_id})."""
     return DASHBOARD_ID
 
 
