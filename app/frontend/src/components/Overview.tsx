@@ -17,10 +17,10 @@ const SENTIMENT_FILL: Record<string, string> = {
   negative: "#C1352B",
 };
 const SENTIMENT_LABEL: Record<string, string> = {
-  positive: "Positivo",
-  neutral: "Neutro",
-  mixed: "Misto",
-  negative: "Negativo",
+  positive: "Positive",
+  neutral: "Neutral",
+  mixed: "Mixed",
+  negative: "Negative",
 };
 
 function SentimentBar({ counts }: { counts: Record<string, number> }) {
@@ -58,7 +58,7 @@ export default function Overview({ games }: { games: Game[] }) {
     api.reviews(selected).then(setReviews).catch(() => setReviews([]));
   }, [selected]);
 
-  // sentimento por jogo → mapa {game: {sentiment: n}}
+  // sentiment per game → map {game: {sentiment: n}}
   const sentByGame = useMemo(() => {
     const m: Record<string, Record<string, number>> = {};
     data?.sentiment_by_game.forEach((r) => {
@@ -71,29 +71,29 @@ export default function Overview({ games }: { games: Game[] }) {
   const current = reports?.find((r) => r.game === selected);
   const meta = games.find((g) => g.name === selected);
 
-  // Estado vazio tem prioridade sobre erro: num deploy fresco as tabelas de dados
-  // ainda podem não existir, mas se não há jogos o que importa é orientar o usuário.
+  // The empty state takes priority over errors: on a fresh deploy the data tables
+  // may not exist yet, but if there are no games, what matters is guiding the user.
   if (games.length === 0)
     return (
       <div className="border border-line bg-white p-12 text-center">
-        <h2 className="display text-xl font-bold">Nenhum jogo monitorado ainda</h2>
+        <h2 className="display text-xl font-bold">No monitored games yet</h2>
         <p className="mx-auto mt-2 max-w-md text-sm text-muted">
-          Adicione jogos na aba <span className="font-semibold text-ink">Jogos</span> e dispare a
-          primeira coleta. Os relatórios semanais aparecerão aqui.
+          Add games in the <span className="font-semibold text-ink">Games</span> tab and trigger the
+          first collection. Weekly reports will appear here.
         </p>
       </div>
     );
-  if (error) return <div className="text-bad">Erro ao carregar: {error}</div>;
-  if (!data || !reports) return <Spinner label="Carregando dados ao vivo…" />;
+  if (error) return <div className="text-bad">Error loading: {error}</div>;
+  if (!data || !reports) return <Spinner label="Loading live data…" />;
 
   return (
     <div className="space-y-12">
-      {/* ===== Cabeçalho de KPIs ===== */}
+      {/* ===== KPI header ===== */}
       <section>
         <div className="flex flex-wrap items-end gap-x-16 gap-y-6">
           <div>
             <div className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
-              Reviews analisados
+              Reviews analyzed
             </div>
             <div className="display mt-1 text-6xl font-bold tabular-nums leading-none">
               {data.totals.total_reviews.toLocaleString("pt-BR")}
@@ -101,7 +101,7 @@ export default function Overview({ games }: { games: Game[] }) {
           </div>
           <div>
             <div className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
-              Nota média
+              Average score
             </div>
             <div className="display mt-1 flex items-baseline gap-1 text-6xl font-bold leading-none">
               {data.totals.avg_score.toFixed(2)}
@@ -109,17 +109,17 @@ export default function Overview({ games }: { games: Game[] }) {
             </div>
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-muted">
-            Feedback dos jogadores da Play Store, classificado e resumido com AI Functions.
-            Explore tendências acumuladas na aba{" "}
-            <span className="font-semibold text-ink">AI/BI</span>.
+            Player feedback from the Play Store, classified and summarized with AI Functions.
+            Explore cumulative trends in the{" "}
+            <span className="font-semibold text-ink">AI/BI</span> tab.
           </p>
         </div>
       </section>
 
-      {/* ===== Jogos: estrelas + sentimento por jogo ===== */}
+      {/* ===== Games: stars + sentiment per game ===== */}
       <section>
         <h2 className="display mb-5 text-sm font-bold uppercase tracking-[0.14em] text-muted">
-          Por jogo
+          By game
         </h2>
         <div className="grid grid-cols-1 gap-px bg-line md:grid-cols-2">
           {games.map((g) => {
@@ -154,7 +154,7 @@ export default function Overview({ games }: { games: Game[] }) {
             );
           })}
         </div>
-        {/* Legenda de sentimento */}
+        {/* Sentiment legend */}
         <div className="mt-4 flex flex-wrap gap-4 text-xs text-muted">
           {SENTIMENT_ORDER.map((s) => (
             <span key={s} className="inline-flex items-center gap-2">
@@ -165,7 +165,7 @@ export default function Overview({ games }: { games: Game[] }) {
         </div>
       </section>
 
-      {/* ===== Relatório do jogo selecionado ===== */}
+      {/* ===== Selected game's report ===== */}
       <section className="border-t border-line pt-10">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
@@ -195,33 +195,33 @@ export default function Overview({ games }: { games: Game[] }) {
         </div>
 
         {!current ? (
-          <p className="text-muted">Sem relatório disponível para {selected}.</p>
+          <p className="text-muted">No report available for {selected}.</p>
         ) : (
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_320px]">
-            {/* Relatório textual */}
+            {/* Text report */}
             <article>
               <h3 className="display mb-4 text-sm font-bold uppercase tracking-[0.14em] text-muted">
-                Relatório semanal · gerado por IA
+                Weekly report · AI-generated
               </h3>
               <div className="report-body text-[15px]">{current.report}</div>
             </article>
 
-            {/* Reviews recentes */}
+            {/* Recent reviews */}
             <aside>
               <h3 className="display mb-4 text-sm font-bold uppercase tracking-[0.14em] text-muted">
-                Reviews recentes
+                Recent reviews
               </h3>
               {!reviews ? (
-                <Spinner label="Carregando…" />
+                <Spinner label="Loading…" />
               ) : reviews.length === 0 ? (
-                <p className="text-sm text-muted">Sem reviews recentes.</p>
+                <p className="text-sm text-muted">No recent reviews.</p>
               ) : (
                 <div className="divide-y divide-line border-y border-line">
                   {reviews.map((r) => (
                     <div key={r.review_id} className="py-3">
                       <div className="mb-1 flex items-center justify-between gap-2">
                         <span className="truncate text-sm font-semibold">
-                          {r.user_name || "Anônimo"}
+                          {r.user_name || "Anonymous"}
                         </span>
                         <Stars score={r.score} />
                       </div>

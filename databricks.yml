@@ -1,76 +1,75 @@
 # =============================================================================
 # Player Feedback Analysis
-# Coleta reviews da Google Play Store → bronze → enriquecimento com AI functions
-# (SDP) → relatório semanal → Genie + AI/BI + App. Os jogos monitorados são
-# cadastrados pela interface do App (Lakebase + CDF), não mais fixos aqui.
-# Tudo provisionado via Databricks Asset Bundles.
+# Collects reviews from the Google Play Store → bronze → enrichment with AI functions
+# (SDP) → weekly report → Genie + AI/BI + App. Monitored games are registered
+# through the App's interface (Lakebase + CDF), no longer hardcoded here.
+# Everything is provisioned via Databricks Asset Bundles.
 # =============================================================================
 bundle:
   name: player_feedback
-  # Faixa CAPADA na linha 1.14.x — a única validada. Histórico: em v1.13.0,
-  # ${resources.dashboards.pf_dashboard.id} resolvia; a partir de v1.14.1 os
-  # dashboards só expõem .dashboard_id (usado nos resources) e o .id resolveria
-  # vazio, quebrando o deploy. Patches 1.14.x (bugfixes) são permitidos, mas
-  # 1.15+ é rejeitado de propósito: uma futura mudança de comportamento de
-  # substituição (como .id -> .dashboard_id) falha cedo com mensagem clara de
-  # versão, em vez de ser adotada silenciosamente e re-quebrar o deploy. Suba o
-  # teto só depois de validar conscientemente uma CLI mais nova.
+  # Range CAPPED on the 1.14.x line — the only one validated. History: in v1.13.0,
+  # ${resources.dashboards.pf_dashboard.id} resolved; from v1.14.1 dashboards only expose
+  # .dashboard_id (used in the resources) and .id would resolve to empty, breaking the
+  # deploy. 1.14.x patches (bugfixes) are allowed, but 1.15+ is rejected on purpose: a
+  # future change in substitution behavior (like .id -> .dashboard_id) fails early with a
+  # clear version message, instead of being silently adopted and breaking the deploy again.
+  # Raise the ceiling only after consciously validating a newer CLI.
   databricks_cli_version: ">= 1.14.1, < 1.15.0"
 
 variables:
   catalog:
-    description: Catálogo Unity Catalog da demo (pré-provisionado no seu workspace)
+    description: Unity Catalog catalog for the demo (pre-provisioned in your workspace)
     default: player_feedback_catalog
   schema:
-    description: Schema onde vivem as tabelas da demo
+    description: Schema where the demo tables live
     default: player_feedback
 
   # --- AI ---
   ai_model:
-    description: Endpoint de modelo usado por ai_query
+    description: Model endpoint used by ai_query
     default: databricks-meta-llama-3-3-70b-instruct
 
-  # --- Extração ---
+  # --- Extraction ---
   languages:
-    description: Idiomas a iterar na API (JSON; reviews são particionados por idioma)
+    description: Languages to iterate over in the API (JSON; reviews are partitioned by language)
     default: '["pt", "en", "es"]'
   country:
-    description: País usado nas chamadas à API
+    description: Country used in API calls
     default: br
   page_count:
-    description: Reviews por página (máx. 200 na API reviews())
+    description: Reviews per page (max. 200 in the reviews() API)
     default: 200
   sleep_ms:
-    description: Pausa entre páginas para evitar HTTP 429 (milissegundos)
+    description: Pause between pages to avoid HTTP 429 (milliseconds)
     default: 300
   backfill_months:
     description: >-
-      Janela de backfill para jogos NOVOS (sem reviews ainda): coleta comentários
-      até `hoje - backfill_months`. Jogos já existentes continuam incrementais
-      (param via watermark last_comment). Flexibilizar por data na UI = v2.
+      Backfill window for NEW games (with no reviews yet): collects comments back to
+      `today - backfill_months`. Existing games remain incremental (param via the
+      last_comment watermark). Making this date-adjustable in the UI = v2.
     default: 3
   backfill_max_per_game:
     description: >-
-      Teto de segurança (generoso) de reviews por jogo/idioma numa carga de
-      backfill, como válvula contra runaway/429 em jogos de altíssimo volume.
-      A coleta para na DATA (backfill_months) OU neste teto, o que vier primeiro.
-      3000 = ceil(3000/200) = 15 páginas/idioma.
+      Generous safety cap on reviews per game/language in a backfill load, as a valve against
+      runaway/429 errors on very high-volume games. Collection stops at the DATE
+      (backfill_months) OR at this cap, whichever comes first.
+      3000 = ceil(3000/200) = 15 pages/language.
     default: 3000
 
-  # --- Relatório semanal ---
+  # --- Weekly report ---
   sample_size:
-    description: Amostra aleatória de comentários por jogo no relatório semanal
+    description: Random sample of comments per game in the weekly report
     default: 700
   report_window_days:
-    description: Janela do relatório semanal (dias)
+    description: Window of the weekly report (days)
     default: 7
 
-  # --- Cadências (cron Quartz) ---
+  # --- Schedules (Quartz cron) ---
   extract_cron:
-    description: Cron do job de extração + enriquecimento (diário 06:00 BRT)
+    description: Cron for the extraction + enrichment job (daily 06:00 BRT)
     default: "0 0 6 * * ?"
   report_cron:
-    description: Cron do relatório semanal (segunda-feira 07:00 BRT)
+    description: Cron for the weekly report (Monday 07:00 BRT)
     default: "0 0 7 ? * MON"
   timezone:
     default: America/Sao_Paulo
@@ -83,6 +82,6 @@ targets:
     mode: development
     default: true
     workspace:
-      host: https://<SEU_WORKSPACE>.cloud.databricks.com
+      host: https://<YOUR_WORKSPACE>.cloud.databricks.com
     run_as:
-      user_name: <seu.email@empresa.com>
+      user_name: <your.email@company.com>

@@ -1,6 +1,6 @@
 """Player Feedback Analysis — FastAPI entry point.
 
-Backend serve a API (/api/*) e o frontend React buildado (frontend/dist).
+The backend serves the API (/api/*) and the built React frontend (frontend/dist).
 """
 import os
 
@@ -17,12 +17,12 @@ app.include_router(api_router, prefix="/api")
 
 @app.on_event("startup")
 def _startup():
-    """Garante a tabela de cadastro no Lakebase (idempotente); não derruba o app se falhar."""
+    """Ensures the registration table exists in Lakebase (idempotent); does not bring the app down if it fails."""
     try:
         from server import lakebase
         lakebase.ensure_games_table()
     except Exception as e:  # noqa: BLE001
-        print(f"[startup] ensure_games_table falhou (seguindo mesmo assim): {e}")
+        print(f"[startup] ensure_games_table failed (continuing anyway): {e}")
 
 
 @app.get("/api/health")
@@ -30,7 +30,7 @@ def health():
     return {"status": "ok"}
 
 
-# --- Servir o frontend React buildado ---
+# --- Serve the built React frontend ---
 FRONTEND_DIST = os.path.join(os.path.dirname(__file__), "frontend", "dist")
 
 if os.path.isdir(FRONTEND_DIST):

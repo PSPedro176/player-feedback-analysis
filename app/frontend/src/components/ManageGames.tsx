@@ -37,7 +37,7 @@ export default function ManageGames({
       const res = await api.addGames(items);
       await onChange();
       setRows([emptyRow()]);
-      setMsg(`${res.added} jogo(s) adicionado(s). Dispare a coleta para começar a monitorar.`);
+      setMsg(`${res.added} game(s) added. Trigger collection to start monitoring.`);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -73,18 +73,18 @@ export default function ManageGames({
     <div className="space-y-12">
       {error && <div className="border border-bad/30 bg-brandSoft p-4 text-sm text-bad" role="alert">{error}</div>}
 
-      {/* ===== Adicionar jogos (em lote) ===== */}
+      {/* ===== Add games (in bulk) ===== */}
       <section>
         <h2 className="display mb-1 text-sm font-bold uppercase tracking-[0.14em] text-muted">
-          Adicionar jogos
+          Add games
         </h2>
         <p className="mb-5 max-w-2xl text-sm text-muted">
-          Informe o nome e o <span className="font-semibold text-ink">ID da Play Store</span> (package
-          name) de cada jogo. O ID aparece na URL da página do app na Play Store:{" "}
+          Enter the name and the <span className="font-semibold text-ink">Play Store ID</span> (package
+          name) of each game. The ID appears in the app page URL on the Play Store:{" "}
           <code className="bg-white px-1">
-            play.google.com/store/apps/details?id=<b>com.exemplo.jogo</b>
+            play.google.com/store/apps/details?id=<b>com.example.game</b>
           </code>
-          . Você pode adicionar vários de uma vez.
+          . You can add several at once.
         </p>
 
         <div className="space-y-3">
@@ -93,20 +93,20 @@ export default function ManageGames({
               <input
                 value={r.name}
                 onChange={(e) => setRow(i, { name: e.target.value })}
-                placeholder="Nome do jogo"
+                placeholder="Game name"
                 className="min-w-48 flex-1 rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none transition-colors focus:border-brand"
               />
               <input
                 value={r.package}
                 onChange={(e) => setRow(i, { package: e.target.value })}
-                placeholder="com.exemplo.jogo"
+                placeholder="com.example.game"
                 className="min-w-64 flex-1 rounded-lg border border-line bg-white px-3 py-2 font-mono text-sm outline-none transition-colors focus:border-brand"
               />
               <button
                 onClick={() => dropRow(i)}
                 disabled={rows.length === 1}
                 className="p-2 text-muted transition-colors hover:text-bad disabled:opacity-30"
-                title="Remover linha"
+                title="Remove row"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -119,27 +119,27 @@ export default function ManageGames({
             onClick={addRow}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted transition-colors hover:text-brand"
           >
-            <Plus className="h-4 w-4" /> Adicionar outra linha
+            <Plus className="h-4 w-4" /> Add another row
           </button>
           <button
             onClick={save}
             disabled={saving}
             className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-brandDark disabled:opacity-50"
           >
-            {saving ? "Salvando…" : "Salvar jogos"}
+            {saving ? "Saving…" : "Save games"}
           </button>
           {msg && <span className="text-sm text-good">{msg}</span>}
         </div>
       </section>
 
-      {/* ===== Coleta ===== */}
+      {/* ===== Collection ===== */}
       <section className="border-t border-line pt-8">
         <h2 className="display mb-1 text-sm font-bold uppercase tracking-[0.14em] text-muted">
-          Coleta de dados
+          Data collection
         </h2>
         <p className="mb-4 max-w-2xl text-sm text-muted">
-          Dispara uma única execução do job de coleta cobrindo todos os jogos cadastrados. Jogos novos
-          fazem backfill dos últimos meses e geram automaticamente o primeiro relatório semanal.
+          Triggers a single run of the collection job covering all registered games. New games
+          are backfilled for the last few months and automatically generate the first weekly report.
         </p>
         <div className="flex flex-wrap items-center gap-4">
           <button
@@ -147,9 +147,9 @@ export default function ManageGames({
             disabled={collecting || games.length === 0}
             className="inline-flex items-center gap-2 rounded-lg border border-brand px-4 py-2 text-xs font-semibold uppercase tracking-wider text-brand transition-colors hover:bg-brand hover:text-white disabled:opacity-40"
           >
-            <Play className="h-3.5 w-3.5" /> Disparar coleta agora
+            <Play className="h-3.5 w-3.5" /> Trigger collection now
           </button>
-          {collecting && <Spinner label="Sincronizando cadastro e disparando o job…" />}
+          {collecting && <Spinner label="Syncing registration and triggering the job…" />}
           {runUrl && (
             <a
               href={runUrl}
@@ -157,19 +157,19 @@ export default function ManageGames({
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand underline decoration-brand/40 underline-offset-4"
             >
-              Acompanhar execução do job <ExternalLink className="h-3.5 w-3.5" />
+              Track job run <ExternalLink className="h-3.5 w-3.5" />
             </a>
           )}
         </div>
       </section>
 
-      {/* ===== Jogos monitorados ===== */}
+      {/* ===== Monitored games ===== */}
       <section className="border-t border-line pt-8">
         <h2 className="display mb-5 text-sm font-bold uppercase tracking-[0.14em] text-muted">
-          Jogos monitorados ({games.length})
+          Monitored games ({games.length})
         </h2>
         {games.length === 0 ? (
-          <p className="text-sm text-muted">Nenhum jogo cadastrado ainda.</p>
+          <p className="text-sm text-muted">No games registered yet.</p>
         ) : (
           <div className="divide-y divide-line border-y border-line">
             {games.map((g) => (
@@ -182,7 +182,7 @@ export default function ManageGames({
                 <button
                   onClick={() => remove(g.package)}
                   className="inline-flex items-center gap-1.5 p-2 text-muted transition-colors hover:text-bad"
-                  title="Remover jogo"
+                  title="Remove game"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>

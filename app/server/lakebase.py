@@ -1,10 +1,10 @@
-"""Acesso ao Lakebase (Postgres) — cadastro de jogos monitorados (OLTP).
+"""Access to Lakebase (Postgres) — registration of monitored games (OLTP).
 
-O App grava/remove jogos aqui; o Lakebase CDF materializa as mudanças numa tabela
-Delta no UC (`lb_games_history`), da qual deriva a view `games_current` que os jobs leem.
+The App writes/removes games here; Lakebase CDF materializes the changes into a
+Delta table in UC (`lb_games_history`), from which the `games_current` view that the jobs read is derived.
 
-A conexão usa o service principal do App (permissão concedida pelo binding `database`
-do app.yaml): host da instância + token OAuth de curta duração gerados via SDK.
+The connection uses the App's service principal (permission granted by the `database` binding
+in app.yaml): instance host + short-lived OAuth token generated via the SDK.
 """
 import os
 from functools import lru_cache
@@ -13,8 +13,8 @@ import psycopg2
 
 from .config import get_workspace_client
 
-# Lakebase Autoscaling — o cadastro vive aqui (CDF exige este tier). Branch e database são os
-# auto-criados pelo projeto; o endpoint tem id auto-gerado e é descoberto via list_endpoints.
+# Lakebase Autoscaling — the registration lives here (CDF requires this tier). Branch and database are the
+# ones auto-created by the project; the endpoint has an auto-generated id and is discovered via list_endpoints.
 LAKEBASE_PROJECT = os.environ.get("LAKEBASE_PROJECT", "pf-games")
 LAKEBASE_BRANCH = os.environ.get("LAKEBASE_BRANCH", "production")
 LAKEBASE_DATABASE = os.environ.get("LAKEBASE_DATABASE", "databricks_postgres")
@@ -40,10 +40,10 @@ def _host() -> str:
 
 
 def _connect():
-    """Conexão psycopg2 nova ao endpoint Autoscaling (token OAuth é curto — reconecta por operação).
+    """New psycopg2 connection to the Autoscaling endpoint (OAuth token is short-lived — reconnects per operation).
 
-    O App conecta com a identidade do service principal (role Postgres criado no pf_setup)
-    e um token OAuth gerado para o endpoint descoberto.
+    The App connects with the service principal's identity (Postgres role created in pf_setup)
+    and an OAuth token generated for the discovered endpoint.
     """
     w = get_workspace_client()
     token = w.postgres.generate_database_credential(endpoint=_endpoint_path()).token
@@ -57,7 +57,7 @@ def _connect():
 
 
 def ensure_games_table() -> None:
-    """Cria a tabela de cadastro se ainda não existir (idempotente). Chamado no startup."""
+    """Creates the registration table if it does not exist yet (idempotent). Called at startup."""
     with _connect() as conn, conn.cursor() as cur:
         cur.execute(
             """
@@ -69,16 +69,16 @@ def ensure_games_table() -> None:
             )
             """
         )
-        # REPLICA IDENTITY só pode ser alterado pelo dono da tabela. Se a tabela foi
-        # criada pelo pf_setup (outro role), ignoramos — o setup já cuidou disso.
+        # REPLICA IDENTITY can only be changed by the table's owner. If the table was
+        # created by pf_setup (another role), we ignore it — setup has already handled it.
         try:
             cur.execute("ALTER TABLE public.games REPLICA IDENTITY FULL")
         except Exception as e:  # noqa: BLE001
-            print(f"[lakebase] ALTER REPLICA IDENTITY ignorado (não é dono): {e}")
+            print(f"[lakebase] ALTER REPLICA IDENTITY ignored (not the owner): {e}")
 
 
 def list_games() -> list[dict]:
-    """Jogos ativos cadastrados (fonte imediata para a UI — sem lag de CDF)."""
+    """Registered active games (immediate source for the UI — no CDF lag)."""
     with _connect() as conn, conn.cursor() as cur:
         cur.execute(
             "SELECT game, package_name FROM public.games WHERE active ORDER BY game"
@@ -87,7 +87,7 @@ def list_games() -> list[dict]:
 
 
 def add_games(items: list[dict]) -> int:
-    """Insere/reativa vários jogos de uma vez. `items` = [{name, package}, ...]."""
+    """Inserts/reactivates several games at once. `items` = [{name, package}, ...]."""
     rows = [
         (i["package"].strip(), i["name"].strip())
         for i in items
@@ -109,6 +109,6 @@ def add_games(items: list[dict]) -> int:
 
 
 def remove_game(package: str) -> None:
-    """Remove um jogo do cadastro (delete real → CDF propaga a remoção)."""
+    """Removes a game from the registration (hard delete → CDF propagates the removal)."""
     with _connect() as conn, conn.cursor() as cur:
         cur.execute("DELETE FROM public.games WHERE package_name = %s", (package,))

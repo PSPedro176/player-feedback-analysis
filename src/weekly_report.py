@@ -1,13 +1,13 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # Relatório semanal por jogo
+# MAGIC # Weekly report per game
 # MAGIC
-# MAGIC Para cada jogo, amostra aleatória de ~700 comentários dos últimos 7 dias e
-# MAGIC gera um relatório textual consolidado (20-30 linhas) via `ai_query`.
+# MAGIC For each game, a random sample of ~700 comments from the last 7 days is taken and
+# MAGIC a consolidated text report (20-30 lines) is generated via `ai_query`.
 # MAGIC
-# MAGIC - `grade` (green/yellow/red) é calculado **deterministicamente** a partir de
-# MAGIC   agregados (nota média + taxa de bug + toxicidade), não pelo LLM.
-# MAGIC - Saída em `weekly_reports`.
+# MAGIC - `grade` (green/yellow/red) is computed **deterministically** from
+# MAGIC   aggregates (average score + bug rate + toxicity), not by the LLM.
+# MAGIC - Output goes to `weekly_reports`.
 
 # COMMAND ----------
 
@@ -31,14 +31,14 @@ reports = f"`{catalog}`.`{schema}`.weekly_reports"
 from pyspark.sql import functions as F
 from datetime import date, timedelta
 
-# Segunda-feira da semana atual (ISO) como chave do relatório.
+# Monday of the current week (ISO) as the report key.
 today = date.today()
 report_week = today - timedelta(days=today.weekday())
-print(f"report_week = {report_week} | janela = últimos {window_days} dias")
+print(f"report_week = {report_week} | window = last {window_days} days")
 
 # COMMAND ----------
 
-# MAGIC %md ## Agregados determinísticos por jogo (janela de 7 dias)
+# MAGIC %md ## Deterministic aggregates per game (7-day window)
 
 # COMMAND ----------
 
@@ -66,7 +66,7 @@ display(agg)
 # COMMAND ----------
 
 def grade_of(avg_score, bug_rate, neg_rate):
-    """Regra determinística de nota (não usa LLM)."""
+    """Deterministic grading rule (does not use the LLM)."""
     if avg_score is None:
         return "yellow"
     if avg_score >= 4.0 and bug_rate < 0.15 and neg_rate < 0.30:
@@ -77,7 +77,7 @@ def grade_of(avg_score, bug_rate, neg_rate):
 
 # COMMAND ----------
 
-# MAGIC %md ## Amostra + geração do relatório textual por jogo
+# MAGIC %md ## Sample + text report generation per game
 
 # COMMAND ----------
 
@@ -85,7 +85,7 @@ agg_rows = {r["game"]: r for r in agg.collect()}
 out_rows = []
 
 for game, a in agg_rows.items():
-    # Amostra aleatória de até `sample_size` comentários da janela.
+    # Random sample of up to `sample_size` comments from the window.
     sample = spark.sql(f"""
         SELECT content, score, sentiment,
                bug_report, pricing, game_balance, opinion,
@@ -98,7 +98,7 @@ for game, a in agg_rows.items():
         LIMIT {sample_size}
     """)
 
-    # Concatena os comentários amostrados num único blob para o prompt.
+    # Concatenates the sampled comments into a single blob for the prompt.
     blob = "\n".join(
         f"- ({r['score']}/5, {r['sentiment']}) {r['content']}"
         for r in sample.collect()
@@ -121,7 +121,7 @@ for game, a in agg_rows.items():
         f"without notable topics. Do NOT invent topics and do NOT give recommendations. "
         f"Be specific and cite recurring themes. Reviews:\n{blob}"
     )
-    # Escapa aspas simples para embutir no SQL.
+    # Escape single quotes to embed in the SQL.
     prompt_sql = prompt.replace("'", "''")
 
     report_text = spark.sql(
@@ -145,13 +145,13 @@ for game, a in agg_rows.items():
 
 # COMMAND ----------
 
-# MAGIC %md ## Grava em weekly_reports (idempotente por report_week+game)
+# MAGIC %md ## Write to weekly_reports (idempotent by report_week+game)
 
 # COMMAND ----------
 
 if not out_rows:
-    print("Nenhum jogo com reviews na janela. Nada a gravar.")
-    dbutils.notebook.exit("sem dados")
+    print("No game with reviews in the window. Nothing to write.")
+    dbutils.notebook.exit("no data")
 
 from pyspark.sql.types import (
     StructType, StructField, DateType, StringType, IntegerType, DoubleType,
@@ -172,7 +172,7 @@ df = (spark.createDataFrame(out_rows, schema=out_schema)
       .withColumn("_generated_at", F.current_timestamp()))
 df.createOrReplaceTempView("new_reports")
 
-# MERGE: reexecutar na mesma semana substitui o relatório do jogo.
+# MERGE: re-running in the same week replaces the game's report.
 spark.sql(f"""
     MERGE INTO {reports} AS t
     USING new_reports AS s
@@ -181,7 +181,7 @@ spark.sql(f"""
     WHEN NOT MATCHED THEN INSERT *
 """)
 
-print(f"Gravados {len(out_rows)} relatórios para a semana {report_week}.")
+print(f"Wrote {len(out_rows)} reports for the week {report_week}.")
 display(spark.sql(
     f"SELECT report_week, game, grade, window_start, window_end, n_reviews, avg_score "
     f"FROM {reports} WHERE report_week = '{report_week}' ORDER BY game"

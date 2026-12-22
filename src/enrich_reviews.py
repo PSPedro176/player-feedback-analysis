@@ -1,13 +1,13 @@
 # ---------------------------------------------------------------------------
-# SDP — Enriquecimento de reviews com AI functions
+# SDP — Review enrichment with AI functions
 #
-# Streaming table lendo o bronze append-only (reviews_raw) e classificando cada
-# comentário em 7 dimensões + sentimento. Por ser streaming, só processa linhas
-# novas: cada review é enriquecido uma única vez (AI function é cara).
+# Streaming table reading the append-only bronze layer (reviews_raw) and classifying each
+# comment into 7 dimensions + sentiment. Being streaming, it only processes new rows:
+# each review is enriched exactly once (AI functions are expensive).
 #
-# As dimensões são classificadas em UMA chamada ai_query com saída estruturada
-# (responseFormat json_schema) — mais barato que 7 ai_classify separados.
-# O sentimento usa ai_analyze_sentiment (função nativa dedicada).
+# The dimensions are classified in ONE ai_query call with structured output
+# (responseFormat json_schema) — cheaper than 7 separate ai_classify calls.
+# Sentiment uses ai_analyze_sentiment (a dedicated built-in function).
 # ---------------------------------------------------------------------------
 import dlt
 from pyspark.sql import functions as F
@@ -23,7 +23,7 @@ DIMENSIONS = [
     "opinion", "community", "toxicity", "visuals",
 ]
 
-# Schema JSON forçado na resposta do LLM: um booleano por dimensão.
+# JSON schema enforced on the LLM response: one boolean per dimension.
 _props = ",".join(f'\\"{d}\\":{{\\"type\\":\\"boolean\\"}}' for d in DIMENSIONS)
 _RESPONSE_FORMAT = (
     '{\\"type\\":\\"json_schema\\",\\"json_schema\\":{\\"name\\":\\"dims\\",'
@@ -48,18 +48,18 @@ _PROMPT = (
 @dlt.table(
     name=f"{CATALOG}.{SCHEMA}.reviews_enriched",
     comment=(
-        "Reviews enriquecidos com AI functions: 7 dimensões booleanas + "
-        "sentimento. Streaming table incremental (uma inferência por review)."
+        "Reviews enriched with AI functions: 7 boolean dimensions + "
+        "sentiment. Incremental streaming table (one inference per review)."
     ),
     table_properties={"quality": "silver"},
 )
 def reviews_enriched():
     src = spark.readStream.table(SOURCE)
 
-    # Só classifica reviews com texto. Reviews sem content passam com flags nulas.
+    # Only classifies reviews with text. Reviews without content pass through with null flags.
     has_text = F.col("content").isNotNull() & (F.length(F.trim(F.col("content"))) > 0)
 
-    # ai_query com saída estruturada → STRING JSON; parseamos em struct.
+    # ai_query with structured output → JSON STRING; we parse it into a struct.
     dims_json = F.expr(
         f"ai_query('{AI_MODEL}', concat('{_PROMPT}', content), "
         f"responseFormat => '{_RESPONSE_FORMAT}')"
@@ -80,7 +80,7 @@ def reviews_enriched():
         )
     )
 
-    # Explode a struct de dimensões em colunas booleanas de topo.
+    # Expands the dimensions struct into top-level boolean columns.
     for d in DIMENSIONS:
         enriched = enriched.withColumn(d, F.col(f"_dims.{d}"))
 

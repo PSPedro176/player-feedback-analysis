@@ -8,9 +8,9 @@ import ManageGames from "./components/ManageGames";
 type Tab = "reports" | "dashboard" | "games";
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: "reports", label: "Relatórios" },
+  { id: "reports", label: "Reports" },
   { id: "dashboard", label: "AI/BI" },
-  { id: "games", label: "Jogos" },
+  { id: "games", label: "Games" },
 ];
 
 export default function App() {
@@ -41,7 +41,7 @@ export default function App() {
               Analysis
             </span>
           </div>
-          <nav className="flex items-center gap-6" aria-label="Navegação principal">
+          <nav className="flex items-center gap-6" aria-label="Main navigation">
             {TABS.map((t) => (
               <button
                 key={t.id}
@@ -67,12 +67,12 @@ export default function App() {
       >
         {error && (
           <div className="border border-bad/30 bg-brandSoft p-4 text-sm text-bad" role="alert">
-            Erro ao inicializar: {error}
+            Initialization error: {error}
           </div>
         )}
         {!config ? (
           <div className="flex justify-center py-32">
-            <Spinner label="Conectando ao workspace…" />
+            <Spinner label="Connecting to the workspace…" />
           </div>
         ) : (
           <div key={tab} className="animate-fade">
@@ -81,7 +81,7 @@ export default function App() {
               <Embed
                 url={config.dashboard_embed_url}
                 title="AI/BI Dashboard"
-                note="Tendências, sentimento e leitura de comentários — com Genie integrado, servido por Databricks AI/BI"
+                note="Trends, sentiment and comment reading — with Genie built in, served by Databricks AI/BI"
               />
             )}
             {tab === "games" && <ManageGames games={games} onChange={reloadGames} />}

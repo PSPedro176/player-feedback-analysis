@@ -1,9 +1,9 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # Coleta de logos dos jogos
-# MAGIC Para cada jogo em `games_current`, baixa o ícone da Play Store (via `google-play-scraper`)
-# MAGIC e grava/atualiza em `/Volumes/{catalog}/{schema}/game_logos/{package}.png`.
-# MAGIC Idempotente — cobre jogos novos e troca de arte. O App serve os logos desse Volume.
+# MAGIC # Game logo collection
+# MAGIC For each game in `games_current`, downloads the Play Store icon (via `google-play-scraper`)
+# MAGIC and writes/updates it at `/Volumes/{catalog}/{schema}/game_logos/{package}.png`.
+# MAGIC Idempotent — covers new games and art changes. The App serves the logos from this Volume.
 
 # COMMAND ----------
 
@@ -33,8 +33,8 @@ games = spark.sql(
 ).collect()
 
 if not games:
-    print("Nenhum jogo cadastrado. Nada a coletar.")
-    dbutils.notebook.exit("sem jogos")
+    print("No games registered. Nothing to collect.")
+    dbutils.notebook.exit("no games")
 
 for row in games:
     package = row["package_name"]
@@ -47,6 +47,6 @@ for row in games:
             f.write(content)
         print(f"  {row['game']:16s} → {dest} ({len(content)} bytes)")
     except Exception as e:
-        print(f"  {row['game']:16s} [{package}] FALHOU: {e}")
+        print(f"  {row['game']:16s} [{package}] FAILED: {e}")
 
-print("Coleta de logos concluída.")
+print("Logo collection complete.")

@@ -1,4 +1,4 @@
-"""Execução de SQL no SQL Warehouse serverless via Statement Execution API."""
+"""Runs SQL on the serverless SQL Warehouse via the Statement Execution API."""
 from typing import Any
 
 from databricks.sdk.service.sql import StatementParameterListItem
@@ -7,10 +7,10 @@ from .config import WAREHOUSE_ID, get_workspace_client
 
 
 def run_query(statement: str, parameters: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
-    """Executa uma query e retorna a lista de linhas como dicts (col->valor).
+    """Runs a query and returns the list of rows as dicts (col->value).
 
-    `parameters` é uma lista de dicts {"name": ..., "value": ...} que são
-    convertidos para os objetos StatementParameterListItem esperados pelo SDK.
+    `parameters` is a list of dicts {"name": ..., "value": ...} that are
+    converted into the StatementParameterListItem objects expected by the SDK.
     """
     w = get_workspace_client()
     kwargs: dict[str, Any] = {
@@ -26,10 +26,10 @@ def run_query(statement: str, parameters: list[dict[str, Any]] | None = None) ->
 
     resp = w.statement_execution.execute_statement(**kwargs)
 
-    # Statement pode acabar em estado de erro — falhar alto com a mensagem real.
+    # The statement may end in an error state — fail loudly with the actual message.
     if resp.status and resp.status.state and resp.status.state.value not in ("SUCCEEDED",):
-        msg = resp.status.error.message if resp.status.error else "estado inesperado"
-        raise RuntimeError(f"Query falhou ({resp.status.state.value}): {msg}")
+        msg = resp.status.error.message if resp.status.error else "unexpected state"
+        raise RuntimeError(f"Query failed ({resp.status.state.value}): {msg}")
 
     if not resp.manifest or not resp.manifest.schema or not resp.manifest.schema.columns:
         return []
@@ -48,7 +48,7 @@ def run_query(statement: str, parameters: list[dict[str, Any]] | None = None) ->
 
 
 def _coerce(value: Any, type_name: str) -> Any:
-    """Converte strings do resultado para tipos Python conforme o schema."""
+    """Converts result strings to Python types according to the schema."""
     if value is None:
         return None
     if type_name in ("INT", "LONG", "SHORT", "BYTE"):
