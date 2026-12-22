@@ -214,6 +214,33 @@ else:
 
 # COMMAND ----------
 
+# MAGIC %md ## Seed — initial monitored games in `public.games`
+# MAGIC Runs AFTER the CDF config so these inserts are captured into `lb_games_history`.
+
+# COMMAND ----------
+
+# Initial games (name, Play Store package). ON CONFLICT DO NOTHING: rows already registered are left
+# untouched. Note: the App's remove_game() is a hard DELETE, so a seeded game removed in the App is
+# inserted again the next time this setup runs.
+SEED_GAMES = [
+    ("Brawl Stars", "com.supercell.brawlstars"),
+    ("Clash Royale", "com.supercell.clashroyale"),
+    ("Candy Crush", "com.king.candycrushsaga"),
+    ("Subway Surfers", "com.kiloo.subwaysurf"),
+    ("Roblox", "com.roblox.client"),
+]
+cur.executemany(
+    """
+    INSERT INTO public.games (game, package_name, active)
+    VALUES (%s, %s, true)
+    ON CONFLICT (package_name) DO NOTHING
+    """,
+    SEED_GAMES,
+)
+print(f"Seed: {len(SEED_GAMES)} initial games ensured in public.games.")
+
+# COMMAND ----------
+
 # MAGIC %md ## View `games_current` — current state of the games from the CDF history
 # MAGIC Latest change per `package_name` (highest `_pg_lsn`), excluding removal rows.
 
